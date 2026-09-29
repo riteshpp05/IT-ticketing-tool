@@ -5,7 +5,7 @@ import { useRouter } from "next/router";
 import { getCookie } from "cookies-next";
 import moment from "moment";
 import { useUser } from "../store/session";
-import { Inbox, CheckCircle2, Clock } from "lucide-react";
+import { Inbox, CheckCircle2, Clock, Plus, ArrowRight } from "lucide-react";
 
 export default function Home() {
   const router = useRouter();
@@ -50,76 +50,120 @@ export default function Home() {
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
+  }, [token]);
 
   const priorityBadge = (priority: string) => {
     const p = priority?.toLowerCase();
-    if (p === "p1" || p === "high")
-      return <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-red-100 text-red-700">{priority}</span>;
-    if (p === "p2")
-      return <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-orange-100 text-orange-700">{priority}</span>;
-    if (p === "p3" || p === "medium" || p === "normal")
-      return <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-700">{priority}</span>;
-    return <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600">{priority || "Low"}</span>;
+    if (p === "p1" || p === "high" || p === "critical") {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold rounded-full bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 border border-red-200 dark:border-red-900/60">
+          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+          {priority || "Critical"}
+        </span>
+      );
+    }
+    if (p === "p2" || p === "high") {
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border border-amber-200 dark:border-amber-900/60">
+          {priority || "High"}
+        </span>
+      );
+    }
+    if (p === "p3" || p === "medium" || p === "normal") {
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60">
+          {priority || "Medium"}
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+        {priority || "Low"}
+      </span>
+    );
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto animate-in fade-in duration-200">
       {/* Header */}
-      <div>
-        <h1 className="text-xl font-bold text-foreground">
-          {greeting}, {user?.name?.split(" ")[0] || "there"} 👋
-        </h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Here's what's happening in your service queue today.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            {greeting}, {user?.name?.split(" ")[0] || "there"} 👋
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Overview of active IT incidents and service requests across Abhiyanta.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/new"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all duration-150 hover:shadow"
+          >
+            <Plus className="w-4 h-4" />
+            New Ticket
+          </Link>
+        </div>
       </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link href="/issues/open" className="block">
-          <div className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-accent/50 transition">
-            <div className="p-2.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 shrink-0">
+        <Link href="/issues/open" className="block group">
+          <div className="flex items-center gap-4 p-5 rounded-xl border bg-card shadow-sm hover:border-blue-300 dark:hover:border-blue-800/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/40 shrink-0">
               <Inbox className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{openTickets}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Open Tickets</p>
+              {loading ? (
+                <div className="h-8 w-12 bg-muted animate-pulse rounded my-0.5" />
+              ) : (
+                <p className="text-2xl font-bold tracking-tight text-foreground">{openTickets}</p>
+              )}
+              <p className="text-xs font-medium text-muted-foreground mt-0.5">Open Tickets</p>
             </div>
           </div>
         </Link>
 
-        <Link href="/issues/closed" className="block">
-          <div className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-accent/50 transition">
-            <div className="p-2.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 shrink-0">
+        <Link href="/issues/closed" className="block group">
+          <div className="flex items-center gap-4 p-5 rounded-xl border bg-card shadow-sm hover:border-emerald-300 dark:hover:border-emerald-800/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/40 shrink-0">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{completedTickets}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Resolved</p>
+              {loading ? (
+                <div className="h-8 w-12 bg-muted animate-pulse rounded my-0.5" />
+              ) : (
+                <p className="text-2xl font-bold tracking-tight text-foreground">{completedTickets}</p>
+              )}
+              <p className="text-xs font-medium text-muted-foreground mt-0.5">Resolved Tickets</p>
             </div>
           </div>
         </Link>
 
-        <Link href="/issues" className="block">
-          <div className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-accent/50 transition">
-            <div className="p-2.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 shrink-0">
+        <Link href="/issues" className="block group">
+          <div className="flex items-center gap-4 p-5 rounded-xl border bg-card shadow-sm hover:border-amber-300 dark:hover:border-amber-800/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
+            <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/40 shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-foreground">{unassigned}</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Unassigned</p>
+              {loading ? (
+                <div className="h-8 w-12 bg-muted animate-pulse rounded my-0.5" />
+              ) : (
+                <p className="text-2xl font-bold tracking-tight text-foreground">{unassigned}</p>
+              )}
+              <p className="text-xs font-medium text-muted-foreground mt-0.5">Unassigned Queue</p>
             </div>
           </div>
         </Link>
       </div>
 
       {/* Recent tickets table */}
-      <div className="rounded-lg border bg-card overflow-hidden">
-        <div className="px-5 py-3.5 border-b flex items-center justify-between">
+      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b flex items-center justify-between bg-muted/20">
           <h2 className="text-sm font-semibold text-foreground">Recent Tickets</h2>
-          <Link href="/issues/open" className="text-xs font-medium text-blue-600 hover:underline">
-            View all →
+          <Link href="/issues/open" className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline">
+            View all
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -136,15 +180,24 @@ export default function Home() {
             </thead>
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="text-center py-10 text-muted-foreground text-sm">
-                    Loading...
-                  </td>
-                </tr>
+                Array.from({ length: 4 }).map((_, i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td className="py-3.5 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="h-5 w-24 bg-muted rounded" />
+                        <div className="h-4 w-48 bg-muted rounded" />
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-3"><div className="h-5 w-16 bg-muted rounded-full" /></td>
+                    <td className="py-3.5 px-3"><div className="h-5 w-16 bg-muted rounded-full" /></td>
+                    <td className="py-3.5 px-3"><div className="h-4 w-20 bg-muted rounded" /></td>
+                    <td className="py-3.5 px-3"><div className="h-4 w-20 bg-muted rounded" /></td>
+                  </tr>
+                ))
               ) : tickets.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="text-center py-12 text-muted-foreground">
-                    <p className="font-medium">No tickets yet</p>
+                    <p className="font-medium">No tickets in queue</p>
                     <p className="text-xs mt-1">Create a new ticket to get started.</p>
                   </td>
                 </tr>
@@ -152,25 +205,27 @@ export default function Home() {
                 tickets.slice(0, 10).map((ticket: any) => (
                   <tr
                     key={ticket.id}
-                    className="hover:bg-accent/40 cursor-pointer transition"
+                    className="hover:bg-accent/40 cursor-pointer transition-colors"
                     onClick={() => router.push(`/issue/${ticket.id}`)}
                   >
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-semibold">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded font-semibold border border-border">
                           {ticket.ticketCode || `#${ticket.id?.slice(0, 6).toUpperCase()}`}
                         </span>
-                        <span className="text-foreground font-medium truncate max-w-xs">{ticket.title}</span>
+                        <span className="text-foreground font-medium truncate max-w-sm">{ticket.title}</span>
                       </div>
                     </td>
                     <td className="py-3 px-3">{priorityBadge(ticket.priority)}</td>
                     <td className="py-3 px-3">
                       {ticket.isComplete ? (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Resolved
                         </span>
                       ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-200 dark:border-blue-900/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                           Open
                         </span>
                       )}

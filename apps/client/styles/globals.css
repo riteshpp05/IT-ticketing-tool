@@ -563,6 +563,7 @@
 /* Add these styles to hide scrollbars site-wide */
 html {
   overflow: hidden;
+  scroll-behavior: smooth;
 }
 
 body {

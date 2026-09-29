@@ -564,9 +564,13 @@ export default function Tickets() {
                             </div>
                             <div>
                               <span
-                                className={`inline-flex items-center rounded-md px-2 py-1 capitalize justify-center w-20 text-xs font-medium ring-1 ring-inset ring-gray-500/10 bg-orange-400 text-white`}
+                                className={`inline-flex items-center rounded-md px-2 py-0.5 capitalize justify-center text-[11px] font-medium border ${
+                                  ticket.type?.toLowerCase() === "incident"
+                                    ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 border-rose-200 dark:border-rose-900/60"
+                                    : "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border-blue-200 dark:border-blue-900/60"
+                                }`}
                               >
-                                {ticket.type}
+                                {ticket.type || "Ticket"}
                               </span>
                             </div>
                             <div>

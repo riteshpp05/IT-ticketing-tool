@@ -7,7 +7,9 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const UserContext = createContext();
 
-posthog.init(process.env.NEXT_PUBLIC_POSTHOG);
+if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_POSTHOG) {
+  posthog.init(process.env.NEXT_PUBLIC_POSTHOG);
+}
 
 export const SessionProvider = ({ children }) => {
   const router = useRouter();
@@ -16,36 +18,38 @@ export const SessionProvider = ({ children }) => {
 
   const fetchUserProfile = async () => {
     const token = getCookie("session");
+    if (!token) {
+      setLoading(false);
+      return;
+    }
     try {
-      await fetch(`/api/v1/auth/profile`, {
+      const res = await fetch(`/api/v1/auth/profile`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-      })
-        .then((res) => res.json())
-        .then((res) => {
-          if (res.user) {
-            setUser(res.user);
-            setLoading(false);
-          } else {
-            console.error("Failed to fetch user profile");
-            router.push("/auth/login");
-          }
-        });
+      }).then((r) => r.json());
+
+      if (res && res.user) {
+        setUser(res.user);
+      } else {
+        if (!router.pathname.startsWith("/auth") && router.pathname !== "/submit") {
+          router.push("/auth/login");
+        }
+      }
     } catch (error) {
-      // Handle fetch errors if necessary
       console.error("Error fetching user profile:", error);
-      router.push("/auth/login");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchUserProfile();
-  }, [router]);
+    if (!user) {
+      fetchUserProfile();
+    }
+  }, [router.pathname]);
 
   return process.env.NEXT_PUBLIC_ENVIRONMENT === "production" &&
     process.env.NEXT_PUBLIC_TELEMETRY === "1" ? (

@@ -32,7 +32,16 @@ import { Toaster } from "@/shadcn/ui/toaster";
 
 import { SidebarProvider } from "@/shadcn/ui/sidebar";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      cacheTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function Auth({ children }: any) {
   const { loading, user } = useUser();
