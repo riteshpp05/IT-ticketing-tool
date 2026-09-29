@@ -100,9 +100,11 @@ export default function Ticket() {
 
   const { user } = useUser();
 
+  const ticketId = router.query.id as string | undefined;
+
   const fetchTicketById = async () => {
-    const id = router.query.id;
-    const res = await fetch(`/api/v1/ticket/${id}`, {
+    if (!ticketId) return null;
+    const res = await fetch(`/api/v1/ticket/${ticketId}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -113,13 +115,15 @@ export default function Ticket() {
     return res.json();
   };
 
-  const { data, status, refetch } = useQuery("fetchTickets", fetchTicketById, {
-    enabled: false,
-  });
-
-  useEffect(() => {
-    refetch();
-  }, [router]);
+  const { data, status, refetch } = useQuery(
+    ["ticket", ticketId],
+    fetchTicketById,
+    {
+      enabled: !!ticketId && !!token,
+      staleTime: 30000,
+      refetchOnWindowFocus: false,
+    }
+  );
 
   const [initialContent, setInitialContent] = useState<
     PartialBlock[] | undefined | "loading"

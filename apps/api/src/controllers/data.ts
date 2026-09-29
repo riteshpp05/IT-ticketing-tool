@@ -63,6 +63,51 @@ export function dataRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // Get combined dashboard metrics and recent tickets in a single fast call
+  fastify.get(
+    "/api/v1/data/dashboard",
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
+    async (request: FastifyRequest, reply: FastifyReply) => {
+      const [openCount, completedCount, unassignedCount, tickets] =
+        await Promise.all([
+          prisma.ticket.count({
+            where: { isComplete: false, hidden: false },
+          }),
+          prisma.ticket.count({
+            where: { isComplete: true, hidden: false },
+          }),
+          prisma.ticket.count({
+            where: { userId: null, hidden: false, isComplete: false },
+          }),
+          prisma.ticket.findMany({
+            where: { isComplete: false, hidden: false },
+            take: 10,
+            orderBy: [{ createdAt: "desc" }],
+            select: {
+              id: true,
+              ticketCode: true,
+              title: true,
+              priority: true,
+              isComplete: true,
+              createdAt: true,
+              assignedTo: {
+                select: { id: true, name: true },
+              },
+            },
+          }),
+        ]);
+
+      reply.send({
+        openCount,
+        completedCount,
+        unassignedCount,
+        tickets,
+      });
+    }
+  );
+
   // Get all logs
   fastify.get(
     "/api/v1/data/logs",

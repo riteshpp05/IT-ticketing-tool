@@ -50,6 +50,19 @@ export function NavMain({
     return () => window.removeEventListener("storage", loadFlags);
   }, []);
 
+  useEffect(() => {
+    items.forEach((item) => {
+      if (item.url) {
+        try { router.prefetch(item.url); } catch (_) {}
+      }
+      item.items?.forEach((sub) => {
+        if (sub.url) {
+          try { router.prefetch(sub.url); } catch (_) {}
+        }
+      });
+    });
+  }, [items]);
+
   return (
     <SidebarGroup>
       <SidebarMenu>

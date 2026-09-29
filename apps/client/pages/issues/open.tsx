@@ -69,10 +69,12 @@ export default function Tickets() {
 
   const token = getCookie("session");
   const { data, status, error, refetch } = useQuery(
-    "allusertickets",
+    ["tickets", "open"],
     () => getUserTickets(token),
     {
-      refetchInterval: 5000,
+      staleTime: 15000,
+      refetchInterval: 30000,
+      refetchOnWindowFocus: false,
     }
   );
 

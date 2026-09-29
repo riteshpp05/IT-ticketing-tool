@@ -15,6 +15,11 @@ module.exports = withPlugins(
     reactStrictMode: false,
     swcMinify: true,
     output: 'standalone',
+    modularizeImports: {
+      'lucide-react': {
+        transform: 'lucide-react/dist/esm/icons/{{kebabCase member}}',
+      },
+    },
 
     async rewrites() {
       return [

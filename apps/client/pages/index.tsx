@@ -28,19 +28,29 @@ export default function Home() {
   }, []);
 
   async function fetchDashboardData() {
+    if (!token) return;
     try {
       const headers = { Authorization: `Bearer ${token}` };
-      const [openRes, completedRes, unassignedRes, ticketsRes] = await Promise.all([
-        fetch(`/api/v1/data/tickets/open`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
-        fetch(`/api/v1/data/tickets/completed`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
-        fetch(`/api/v1/data/tickets/unassigned`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
-        fetch(`/api/v1/tickets/open`, { headers }).then((r) => r.json()).catch(() => ({ tickets: [] })),
-      ]);
-
-      setOpenTickets(openRes?.count || 0);
-      setCompletedTickets(completedRes?.count || 0);
-      setUnassigned(unassignedRes?.count || 0);
-      setTickets(ticketsRes?.tickets || []);
+      const res = await fetch(`/api/v1/data/dashboard`, { headers });
+      if (res.ok) {
+        const data = await res.json();
+        setOpenTickets(data.openCount ?? 0);
+        setCompletedTickets(data.completedCount ?? 0);
+        setUnassigned(data.unassignedCount ?? 0);
+        setTickets(data.tickets ?? []);
+      } else {
+        // Fallback
+        const [openRes, completedRes, unassignedRes, ticketsRes] = await Promise.all([
+          fetch(`/api/v1/data/tickets/open`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
+          fetch(`/api/v1/data/tickets/completed`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
+          fetch(`/api/v1/data/tickets/unassigned`, { headers }).then((r) => r.json()).catch(() => ({ count: 0 })),
+          fetch(`/api/v1/tickets/open`, { headers }).then((r) => r.json()).catch(() => ({ tickets: [] })),
+        ]);
+        setOpenTickets(openRes?.count || 0);
+        setCompletedTickets(completedRes?.count || 0);
+        setUnassigned(unassignedRes?.count || 0);
+        setTickets(ticketsRes?.tickets || []);
+      }
     } catch (err) {
       console.error(err);
     } finally {
