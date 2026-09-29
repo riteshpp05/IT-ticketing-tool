@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" fill="none">
+  <defs>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#2563EB;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0891B2;stop-opacity:1" />
+    </linearGradient>
+    <filter id="drop" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+
+  <!-- Left Emblem -->
+  <g transform="translate(20, 20)">
+    <circle cx="90" cy="90" r="88" fill="url(#brandGrad)" filter="url(#drop)" />
+    <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+    <path d="M48 136 L80 48 L90 68 L60 136 Z" fill="white" opacity="0.95"/>
+    <path d="M132 136 L100 48 L90 68 L120 136 Z" fill="white" opacity="0.95"/>
+    <rect x="64" y="96" width="52" height="13" rx="6.5" fill="white" opacity="0.95"/>
+    <circle cx="90" cy="148" r="5" fill="white" opacity="0.6"/>
+  </g>
+
+  <!-- Right Wordmark matching the requested structure -->
+  <g transform="translate(230, 0)">
+    <text x="0" y="128" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="78" font-weight="800" letter-spacing="-1.5" fill="#0F172A">
+      abhiyanta<tspan fill="#2563EB">.com</tspan>
+    </text>
+    <text x="4" y="162" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" letter-spacing="1.5" fill="#64748B">
+      SERVICEHUB &bull; IT SERVICE DESK
+    </text>
+  </g>
+</svg>

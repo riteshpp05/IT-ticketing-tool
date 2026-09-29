@@ -1,0 +1,21 @@
+{
+  "name": "Abhiyanta ServiceHub",
+  "short_name": "Abhiyanta",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "description": "IT Ticketing and Service Management Portal",
+  "icons": [
+    {
+      "src": "./favicon/android-chrome-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./favicon/android-chrome-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Logs & Debugging
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Runtime & Build
+dist/
+build/
+*.tsbuildinfo
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Uploads & Storage
+uploads/
+storage/
+
+# SQLite & local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Misc
+.DS_Store

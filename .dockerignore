@@ -1,0 +1,42 @@
+# Dependencies & host packages
+node_modules/
+**/node_modules/
+.pnp
+.pnp.*
+.yarn/cache/
+.yarn/unplugged/
+
+# Build artifacts & caches
+.next/
+**/.next/
+dist/
+**/dist/
+build/
+**/build/
+out/
+.turbo/
+.cache/
+
+# Version control & local environment
+.git/
+.gitignore
+.gitattributes
+.env
+.env.*
+!.env.example
+
+# Debugging, tests & logs
+logs/
+*.log
+coverage/
+.nyc_output/
+npm-debug.log*
+yarn-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.tmp
