@@ -3,24 +3,24 @@ import { prisma } from "../../../prisma";
 import { createTransportProvider } from "../transport";
 
 export async function forgotPassword(
-  email: string,
+  recipientEmail: string,
   code: string,
   link: string,
   token: string
 ) {
   try {
-    const email = await prisma.email.findFirst();
+    const emailConfig = await prisma.email.findFirst();
 
     const resetlink = `${link}/auth/reset-password?token=${token}`;
 
-    if (email) {
+    if (emailConfig) {
       const transport = await createTransportProvider();
 
-      console.log("Sending email to: ", email);
+      console.log("Sending email to: ", recipientEmail);
 
       let info = await transport.sendMail({
-        from: email?.reply,
-        to: email,
+        from: emailConfig?.reply,
+        to: recipientEmail,
         subject: `Password Reset Request`,
         text: `Password Reset Code: ${code}, follow this link to reset your password ${resetlink}`,
         html: `
@@ -29,7 +29,7 @@ export async function forgotPassword(
           <head>
             <meta http-equiv="Content-Type" content="text/html charset=UTF-8" />
           </head>
-          <div id="" style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0">Ticket Created<div></div>
+          <div id="" style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0">Password Reset<div></div>
           </div>
 
           <body style="background-color:#ffffff;margin:0 auto;font-family:-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, &#x27;Roboto&#x27;, &#x27;Oxygen&#x27;, &#x27;Ubuntu&#x27;, &#x27;Cantarell&#x27;, &#x27;Fira Sans&#x27;, &#x27;Droid Sans&#x27;, &#x27;Helvetica Neue&#x27;, sans-serif">
@@ -43,13 +43,14 @@ export async function forgotPassword(
                   <p>Password code: ${code}</p>
                   <a href=${resetlink}>Reset Here</a>
                   <p style="font-size:14px;margin:16px 0;color:#000">
-                  Kind regards, 
+                  Kind regards,
 
                   <table align="center" border="0" cellPadding="0" cellSpacing="0" role="presentation" width="100%">
                     <tbody>
                       <tr>
-                          <p style="font-size:12px;line-height:15px;margin:16px 0;color:#64748b;text-align:left">This is an automated notification from Abhiyanta ServiceHub — Enterprise IT Service Desk.</p>
-                          <p style="font-size:12px;line-height:15px;margin:16px 0;color:#64748b;text-align:left;margin-bottom:50px">© 2026 Abhiyanta India Solutions Pvt. Ltd.<br />All rights reserved. Internal IT Support: it-support@abhiyanta.com</p>
+                        <td>
+                          <p style="font-size:12px;line-height:15px;margin:16px 0;color:#64748b;text-align:left">This is an automated notification from ServiceHub — Enterprise IT Service Desk.</p>
+                          <p style="font-size:12px;line-height:15px;margin:16px 0;color:#64748b;text-align:left;margin-bottom:50px">Internal IT Support: it-support@servicehub.local</p>
                         </td>
                       </tr>
                     </tbody>

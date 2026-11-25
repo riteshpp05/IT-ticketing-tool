@@ -41,8 +41,7 @@ function generateRandomPassword(length: number): string {
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
   let password = "";
   for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * charset.length);
-    password += charset[randomIndex];
+    password += charset[crypto.randomInt(0, charset.length)];
   }
   return password;
 }
@@ -205,9 +204,9 @@ export function authRoutes(fastify: FastifyInstance) {
       }
 
       function generateRandomCode(length = 6) {
-        const min = Math.pow(10, length - 1); // Minimum number for the given length
-        const max = Math.pow(10, length) - 1; // Maximum number for the given length
-        return Math.floor(Math.random() * (max - min + 1)) + min;
+        const min = Math.pow(10, length - 1);
+        const max = Math.pow(10, length) - 1;
+        return crypto.randomInt(min, max + 1);
       }
 
       const code = generateRandomCode();
@@ -233,20 +232,26 @@ export function authRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const { code, uuid } = request.body as { code: string; uuid: string };
 
+      if (!code || !uuid) {
+        return reply.code(400).send({
+          message: "Missing reset code or token",
+          success: false,
+        });
+      }
+
       const reset = await prisma.passwordResetToken.findUnique({
         where: { code: code, id: uuid },
       });
 
       if (!reset) {
-        reply.code(401).send({
+        return reply.code(401).send({
           message: "Invalid Code",
           success: false,
         });
-      } else {
-        reply.send({
-          success: true,
-        });
       }
+      return reply.send({
+        success: true,
+      });
     }
   );
 
@@ -254,16 +259,28 @@ export function authRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/api/v1/auth/password-reset/password",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const { password, code } = request.body as {
+      const { password, code, uuid } = request.body as {
         password: string;
         code: string;
+        uuid?: string;
       };
 
-      const user = await prisma.passwordResetToken.findUnique({
-        where: { code: code },
-      });
+      if (!password || !code) {
+        return reply.code(400).send({
+          message: "Missing password or code",
+          success: false,
+        });
+      }
 
-      if (!user) {
+      const resetToken = uuid
+        ? await prisma.passwordResetToken.findUnique({
+            where: { code, id: uuid },
+          })
+        : await prisma.passwordResetToken.findUnique({
+            where: { code },
+          });
+
+      if (!resetToken) {
         return reply.code(401).send({
           message: "Invalid Code",
           success: false,
@@ -271,13 +288,17 @@ export function authRoutes(fastify: FastifyInstance) {
       }
 
       await prisma.user.update({
-        where: { id: user!.userId },
+        where: { id: resetToken.userId },
         data: {
           password: await bcrypt.hash(password, 10),
         },
       });
 
-      reply.send({
+      await prisma.passwordResetToken.delete({
+        where: { id: resetToken.id },
+      });
+
+      return reply.send({
         success: true,
       });
     }
@@ -316,10 +337,9 @@ export function authRoutes(fastify: FastifyInstance) {
       const isPasswordValid = await bcrypt.compare(password, user!.password);
 
       if (!isPasswordValid) {
-        reply.code(401).send({
+        return reply.code(401).send({
           message: "Invalid email or password",
         });
-        throw new Error("Password is not valid");
       }
 
       // Generate a secure session token
@@ -482,15 +502,12 @@ export function authRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const oidc = await getOidcConfig();
-
-        const config = await getOidcClient(oidc);
-        if (!config) {
+        const oidcClient = await getOidcClient(oidc);
+        if (!oidcClient) {
           return reply
             .code(500)
             .send({ error: "OIDC configuration not properly set" });
         }
-
-        const oidcClient = await getOidcClient(config);
 
         // Parse the callback parameters
         const params = oidcClient.callbackParams(request.raw);
@@ -558,7 +575,7 @@ export function authRoutes(fastify: FastifyInstance) {
         }
 
         var b64string = process.env.SECRET;
-        var secret = new Buffer(b64string!, "base64"); // Ta-da
+        var secret = Buffer.from(b64string!, "base64");
 
         // Issue JWT token
         let signed_token = jwt.sign(
@@ -656,7 +673,7 @@ export function authRoutes(fastify: FastifyInstance) {
         }
 
         var b64string = process.env.SECRET;
-        var secret = new Buffer(b64string!, "base64"); // Ta-da
+        var secret = Buffer.from(b64string!, "base64");
 
         // Issue JWT token
         let signed_token = jwt.sign(
@@ -746,47 +763,37 @@ export function authRoutes(fastify: FastifyInstance) {
   fastify.get(
     "/api/v1/auth/profile",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      let session = await prisma.session.findUnique({
-        where: {
-          sessionToken: request.headers.authorization!.split(" ")[1],
-        },
-      });
-
-      await checkSession(request);
-
-      let user = await prisma.user.findUnique({
-        where: { id: session!.userId },
-      });
+      const user = await checkSession(request);
 
       if (!user) {
         return reply.code(401).send({
-          message: "Invalid user",
+          message: "Invalid or expired session",
         });
       }
 
       const config = await prisma.config.findFirst();
 
       const notifcations = await prisma.notifications.findMany({
-        where: { userId: user!.id },
+        where: { userId: user.id },
         orderBy: {
           createdAt: "desc",
         },
       });
 
       const data = {
-        id: user!.id,
-        email: user!.email,
-        name: user!.name,
-        isAdmin: user!.isAdmin,
-        language: user!.language,
-        ticket_created: user!.notify_ticket_created,
-        ticket_status_changed: user!.notify_ticket_status_changed,
-        ticket_comments: user!.notify_ticket_comments,
-        ticket_assigned: user!.notify_ticket_assigned,
-        sso_status: config!.sso_active,
-        version: config!.client_version,
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        isAdmin: user.isAdmin,
+        language: user.language,
+        ticket_created: user.notify_ticket_created,
+        ticket_status_changed: user.notify_ticket_status_changed,
+        ticket_comments: user.notify_ticket_comments,
+        ticket_assigned: user.notify_ticket_assigned,
+        sso_status: config?.sso_active ?? false,
+        version: config?.client_version ?? "1.0.0",
         notifcations,
-        external_user: user!.external_user,
+        external_user: user.external_user,
       };
 
       await tracking("user_profile", {});
@@ -806,11 +813,14 @@ export function authRoutes(fastify: FastifyInstance) {
       };
 
       const session = await checkSession(request);
+      if (!session) {
+        return reply.code(401).send({ message: "Unauthorized", success: false });
+      }
 
       const hashedPass = await bcrypt.hash(password, 10);
 
       await prisma.user.update({
-        where: { id: session?.id },
+        where: { id: session.id },
         data: {
           password: hashedPass,
         },
@@ -834,19 +844,9 @@ export function authRoutes(fastify: FastifyInstance) {
         user: string;
       };
 
-      const bearer = request.headers.authorization!.split(" ")[1];
-      let session = await prisma.session.findUnique({
-        where: {
-          sessionToken: bearer,
-        },
-      });
-
-      const check = await prisma.user.findUnique({
-        where: { id: session?.userId },
-      });
-
-      if (check?.isAdmin === false) {
-        return reply.code(401).send({
+      const check = await checkSession(request);
+      if (!check || !check.isAdmin) {
+        return reply.code(403).send({
           message: "Unauthorized",
         });
       }
@@ -874,6 +874,9 @@ export function authRoutes(fastify: FastifyInstance) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const session = await checkSession(request);
+      if (!session) {
+        return reply.code(401).send({ message: "Unauthorized", success: false });
+      }
 
       const { name, email, language } = request.body as {
         name: string;
@@ -882,7 +885,7 @@ export function authRoutes(fastify: FastifyInstance) {
       };
 
       let user = await prisma.user.update({
-        where: { id: session?.id },
+        where: { id: session.id },
         data: {
           name: name,
           email: email,
@@ -904,6 +907,9 @@ export function authRoutes(fastify: FastifyInstance) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const session = await checkSession(request);
+      if (!session) {
+        return reply.code(401).send({ message: "Unauthorized", success: false });
+      }
 
       const {
         notify_ticket_created,
@@ -913,7 +919,7 @@ export function authRoutes(fastify: FastifyInstance) {
       } = request.body as any;
 
       let user = await prisma.user.update({
-        where: { id: session?.id },
+        where: { id: session.id },
         data: {
           notify_ticket_created: notify_ticket_created,
           notify_ticket_assigned: notify_ticket_assigned,
@@ -933,6 +939,11 @@ export function authRoutes(fastify: FastifyInstance) {
     "/api/v1/auth/user/:id/logout",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const { id } = request.params as { id: string };
+      const requester = await checkSession(request);
+
+      if (!requester || (requester.id !== id && !requester.isAdmin)) {
+        return reply.code(403).send({ message: "Forbidden", success: false });
+      }
 
       await prisma.session.deleteMany({
         where: { userId: id },
@@ -987,6 +998,11 @@ export function authRoutes(fastify: FastifyInstance) {
     "/api/v1/auth/user/:id/first-login",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const { id } = request.params as { id: string };
+      const requester = await checkSession(request);
+
+      if (!requester || (requester.id !== id && !requester.isAdmin)) {
+        return reply.code(403).send({ message: "Forbidden", success: false });
+      }
 
       await prisma.user.update({
         where: { id },

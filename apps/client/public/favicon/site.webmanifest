@@ -1,6 +1,6 @@
 {
-  "name": "Abhiyanta ServiceHub",
-  "short_name": "Abhiyanta",
+  "name": "ServiceHub",
+  "short_name": "ServiceHub",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

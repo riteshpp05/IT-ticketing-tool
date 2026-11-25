@@ -29,10 +29,10 @@ export async function sendWebhookNotification(webhook: any, message: any) {
             text: "Issue ID: " + message.id,
           },
           author: {
-            name: "Abhiyanta ServiceHub",
+            name: "ServiceHub",
             icon_url:
               "https://avatars.githubusercontent.com/u/76014454?s=200&v=4",
-            url: "https://abhiyanta.com",
+            url: process.env.APP_URL || "http://localhost:3000",
           },
           fields: [
             {
@@ -52,7 +52,7 @@ export async function sendWebhookNotification(webhook: any, message: any) {
             },
             {
               name: "Created By",
-              value: message.createdBy.name,
+              value: message.createdBy?.name || "System",
               inline: false,
             },
             {

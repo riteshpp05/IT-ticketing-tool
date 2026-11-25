@@ -38,7 +38,7 @@ export default function Login({}) {
               variant: "destructive",
               title: "Authentication Failed",
               description:
-                "Invalid credentials. Please verify your email and password or contact IT Service Desk at it-support@abhiyanta.com.",
+                "Invalid credentials. Please verify your email and password or contact IT Service Desk at it-support@servicehub.local.",
             });
           }
         });
@@ -48,7 +48,7 @@ export default function Login({}) {
         variant: "destructive",
         title: "Service Unavailable",
         description:
-          "Unable to connect to Abhiyanta Identity Service. Please verify connection or reach out to internal IT support.",
+          "Unable to connect to ServiceHub Identity Service. Please verify connection or reach out to internal IT support.",
       });
     }
   }
@@ -85,12 +85,12 @@ export default function Login({}) {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <img
-          src="/abhiyanta-logo.svg"
-          alt="Abhiyanta"
+          src="/logo.svg"
+          alt="ServiceHub"
           className="mx-auto w-14 h-14 mb-4"
         />
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Abhiyanta ServiceHub
+          ServiceHub
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           IT Service &amp; Request Portal
@@ -113,7 +113,7 @@ export default function Login({}) {
                   name="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="employee@abhiyanta.com"
+                  placeholder="user@servicehub.local"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -186,18 +186,11 @@ export default function Login({}) {
               )}
             </div>
 
-            <div className="mt-4 p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/50 rounded-lg text-xs text-slate-600 dark:text-slate-300 space-y-1">
-              <p className="font-semibold text-blue-700 dark:text-blue-400">Default Enterprise Accounts (Development):</p>
-              <p>• Admin: <span className="font-mono text-slate-800 dark:text-slate-200">aarav.sharma@abhiyanta.com</span></p>
-              <p>• Agent: <span className="font-mono text-slate-800 dark:text-slate-200">neha.patil@abhiyanta.com</span></p>
-              <p>• Employee: <span className="font-mono text-slate-800 dark:text-slate-200">priya.kulkarni@abhiyanta.com</span></p>
-              <p>• Password: <span className="font-mono text-slate-800 dark:text-slate-200">Abhiyanta@2026</span></p>
-            </div>
           </div>
         </div>
 
         <div className="mt-8 text-center text-xs text-slate-500">
-          <p>© 2026 Abhiyanta India Solutions Pvt. Ltd. All rights reserved.</p>
+          <p>© 2026 ServiceHub. All rights reserved.</p>
           <p className="mt-1">Authorized internal personnel only.</p>
         </div>
       </div>

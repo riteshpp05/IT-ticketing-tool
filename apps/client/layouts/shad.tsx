@@ -79,7 +79,7 @@ export default function ShadLayout({ children }: any) {
 
                   {user.isAdmin && (
                     <Link
-                      href="mailto:it-support@abhiyanta.com"
+                      href="mailto:it-support@servicehub.local"
                       className="hover:cursor-pointer"
                     >
                       <Button

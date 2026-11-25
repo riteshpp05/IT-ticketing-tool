@@ -21,7 +21,7 @@ export default function Login({}) {
   const [status, setStatus] = useState("idle");
 
   async function postData() {
-    if (password === passwordConfirm && validateEmail(email)) {
+    if (name.trim() && password === passwordConfirm && validateEmail(email)) {
       setStatus("loading");
 
       const response = await fetch("/api/v1/auth/user/register/external", {
@@ -72,6 +72,27 @@ export default function Login({}) {
         ) : (
           <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
             <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium text-gray-700"
+                >
+                  Full name
+                </label>
+                <div className="mt-1">
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm"
+                  />
+                </div>
+              </div>
+
               <div>
                 <label
                   htmlFor="email"
@@ -178,7 +199,7 @@ export default function Login({}) {
         )}
 
         <div className="mt-8 text-center flex flex-col space-y-1 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700 dark:text-slate-300">Abhiyanta India Solutions Pvt. Ltd.</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-300">ServiceHub</span>
           <span>Enterprise IT Service Management System</span>
         </div>
       </div>

@@ -102,7 +102,7 @@ export default function Home() {
             {greeting}, {user?.name?.split(" ")[0] || "there"} 👋
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Overview of active IT incidents and service requests across Abhiyanta.
+            Overview of active IT incidents and service requests across your organization.
           </p>
         </div>
         <div className="flex items-center gap-3">

@@ -30,7 +30,7 @@ export default function AdminPortalHome() {
             Manage employees, IT agents, and admin accounts.
           </p>
           <Link
-            href="/admin/users"
+            href="/admin/users/internal"
             className="inline-block pt-1 text-xs font-medium text-blue-600 hover:underline"
           >
             Manage Users →
@@ -43,7 +43,7 @@ export default function AdminPortalHome() {
             Email, notifications, webhook integrations, and general preferences.
           </p>
           <Link
-            href="/admin/email"
+            href="/admin/smtp"
             className="inline-block pt-1 text-xs font-medium text-blue-600 hover:underline"
           >
             Configure Settings →

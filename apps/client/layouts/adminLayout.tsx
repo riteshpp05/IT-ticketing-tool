@@ -20,12 +20,14 @@ import {
 } from "lucide-react";
 import useTranslation from "next-translate/useTranslation";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { AccountDropdown } from "../components/AccountDropdown";
 import ThemeSettings from "../components/ThemeSettings";
 import { useUser } from "../store/session";
 
 export default function AdminLayout({ children }: any) {
+  const router = useRouter();
   const { t, lang } = useTranslation("peppermint");
 
   const { loading, user } = useUser();
@@ -50,49 +52,49 @@ export default function AdminLayout({ children }: any) {
     {
       name: t("sl_users"),
       href: "/admin/users/internal",
-      current: location.pathname === "/admin/users/internal",
+      current: router.pathname === "/admin/users/internal",
       icon: UserRound,
     },
     {
       name: t("sl_clients"),
       href: "/admin/clients",
-      current: location.pathname === "/admin/clients",
+      current: router.pathname === "/admin/clients",
       icon: ContactIcon,
     },
     {
       name: "Email Queues",
       href: "/admin/email-queues",
-      current: location.pathname === "/admin/email-queues",
+      current: router.pathname === "/admin/email-queues",
       icon: Mail,
     },
     {
       name: "Webhooks",
       href: "/admin/webhooks",
-      current: location.pathname === "/admin/webhooks",
+      current: router.pathname === "/admin/webhooks",
       icon: Webhook,
     },
     {
       name: "SMTP Email",
       href: "/admin/smtp",
-      current: location.pathname === "/admin/smtp",
+      current: router.pathname === "/admin/smtp",
       icon: Mailbox,
     },
     {
       name: "Authentication",
       href: "/admin/authentication",
-      current: location.pathname === "/admin/authentication",
+      current: router.pathname === "/admin/authentication",
       icon: KeyRound,
     },
     {
       name: "Roles",
       href: "/admin/roles",
-      current: location.pathname === "/admin/roles",
+      current: router.pathname === "/admin/roles",
       icon: RollerCoaster,
     },
     {
       name: "Logs",
       href: "/admin/logs",
-      current: location.pathname === "/admin/logs",
+      current: router.pathname === "/admin/logs",
       icon: FileText,
     },
   ];
@@ -158,11 +160,11 @@ export default function AdminLayout({ children }: any) {
                     <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background px-6 pb-4">
                       <div className="flex align-middle flex-row h-14 items-center border-b-[1px] px-2 gap-x-2.5">
                         <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
-                          A
+                          S
                         </div>
                         <div className="flex flex-col">
                           <span className="text-sm font-bold tracking-tight text-foreground leading-none">
-                            Abhiyanta
+                            ServiceHub
                           </span>
                           <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 leading-tight">
                             Admin Portal
@@ -214,11 +216,11 @@ export default function AdminLayout({ children }: any) {
             <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background pb-4">
               <div className="flex align-middle flex-row h-14 items-center border-b px-6 gap-x-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
-                  A
+                  S
                 </div>
                 <div className="flex flex-col">
                   <span className="text-sm font-bold tracking-tight text-foreground leading-none">
-                    Abhiyanta
+                    ServiceHub
                   </span>
                   <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 leading-tight">
                     Admin Portal
@@ -317,7 +319,7 @@ export default function AdminLayout({ children }: any) {
 
                   {user.isAdmin && (
                     <Link
-                      href="mailto:it-support@abhiyanta.com"
+                      href="mailto:it-support@servicehub.local"
                       className="hover:cursor-pointer"
                     >
                       <Button

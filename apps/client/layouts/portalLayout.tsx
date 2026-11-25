@@ -170,9 +170,9 @@ export default function PortalLayout({ children }: any) {
                   <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4">
                     <div className="flex align-middle flex-row h-14 items-center border-b-[1px]">
                       <Link href="/" className="flex items-center space-x-2">
-                        <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg">A</div>
+                        <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg">S</div>
                         <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-                          Abhiyanta
+                          ServiceHub
                         </span>
                       </Link>
                     </div>
@@ -236,12 +236,12 @@ export default function PortalLayout({ children }: any) {
           <div className="flex grow flex-col gap-y-5 overflow-y-auto  bg-[#ffffff] dark:bg-[#393E46] pb-4">
             <div className="flex align-middle flex-row h-14 items-center border-b-[1px] px-6">
               <Link href="/" className="flex items-center space-x-2">
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg">A</div>
+                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-lg">S</div>
                 <div className="flex flex-col">
                   <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                    Abhiyanta
+                    ServiceHub
                   </span>
-                  <span className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider">ServiceHub</span>
+                  <span className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider">Portal</span>
                 </div>
               </Link>
             </div>

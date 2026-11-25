@@ -9,6 +9,7 @@ export default function Onboarding() {
   const { user } = useUser();
 
   async function updateFirstLogin() {
+    if (!user?.id) return;
     await fetch(`/api/v1/auth/user/${user.id}/first-login`, {
       method: "POST",
       headers: {
@@ -28,13 +29,13 @@ export default function Onboarding() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl rounded-2xl max-w-2xl w-full p-8 space-y-6">
         <div className="flex items-center space-x-4 border-b border-slate-200 dark:border-slate-800 pb-6">
           <img
-            src="/abhiyanta-logo.svg"
-            alt="Abhiyanta"
+            src="/logo.svg"
+            alt="ServiceHub"
             className="w-12 h-12 shrink-0"
           />
           <div>
             <h1 className="text-xl text-slate-900 dark:text-slate-100 font-bold">
-              Welcome to Abhiyanta ServiceHub
+              Welcome to ServiceHub
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
               Your internal IT helpdesk — raise tickets, track requests, and get help fast.
@@ -82,7 +83,7 @@ export default function Onboarding() {
 
         <div className="pt-4 flex items-center justify-between border-t border-slate-200 dark:border-slate-800">
           <span className="text-xs text-slate-500">
-            Internal IT Helpline: ext. 4400 | it-helpdesk@abhiyanta.com
+            Internal IT Helpline: ext. 4400 | it-support@servicehub.local
           </span>
           <button
             className="inline-flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 text-sm font-semibold rounded-lg shadow-sm transition"

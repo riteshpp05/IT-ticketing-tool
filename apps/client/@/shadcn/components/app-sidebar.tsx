@@ -1,6 +1,9 @@
 import {
+  BarChart3,
+  BookOpen,
   Building,
   FileText,
+  Layers,
   ListPlus,
   Settings,
   SquareKanban
@@ -50,7 +53,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const data = {
     teams: [
       {
-        name: "Abhiyanta ServiceHub",
+        name: "ServiceHub",
         plan: "Enterprise IT Service Management",
       },
     ],
@@ -76,6 +79,27 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         isActive: location.pathname === "/documents" ? true : false,
         initial: "d",
         internal: true,
+      },
+      {
+        title: "Knowledge Base",
+        url: "/knowledge-base",
+        icon: BookOpen,
+        isActive: location.pathname === "/knowledge-base",
+        initial: "k",
+      },
+      {
+        title: "Service Catalog",
+        url: "/service-catalog",
+        icon: Layers,
+        isActive: location.pathname === "/service-catalog",
+        initial: "s",
+      },
+      {
+        title: "Reports",
+        url: "/reports",
+        icon: BarChart3,
+        isActive: location.pathname === "/reports",
+        initial: "r",
       },
       {
         title: "Issues",
@@ -130,6 +154,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         case "d":
           location.push("/documents");
           break;
+        case "k":
+          location.push("/knowledge-base");
+          break;
+        case "s":
+          location.push("/service-catalog");
+          break;
+        case "r":
+          location.push("/reports");
+          break;
         case "t":
           location.push("/issues");
           break;
@@ -168,12 +201,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* <TeamSwitcher teams={data.teams} /> */}
         <div className="flex items-center gap-2">
           <div className="flex aspect-square size-8 items-center justify-center rounded-lg shrink-0">
-            <img src="/abhiyanta-logo.svg" className="size-8" alt="Abhiyanta" />
+            <img src="/logo.svg" className="size-8" alt="ServiceHub" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-bold text-base">Abhiyanta</span>
+            <span className="truncate font-bold text-base">ServiceHub</span>
             <span className="truncate text-xs text-blue-600 dark:text-blue-400 font-medium">
-              ServiceHub
+              IT Service Desk
             </span>
           </div>
         </div>

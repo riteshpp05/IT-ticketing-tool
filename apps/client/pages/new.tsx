@@ -39,8 +39,11 @@ export default function CreateTicket() {
           }).then((r) => r.json()).catch(() => []),
         ]);
 
-        if (Array.isArray(deptRes)) setDepartments(deptRes);
-        if (Array.isArray(catRes)) setCategories(catRes);
+        if (Array.isArray(deptRes?.departments)) setDepartments(deptRes.departments);
+        else if (Array.isArray(deptRes)) setDepartments(deptRes);
+
+        if (Array.isArray(catRes?.categories)) setCategories(catRes.categories);
+        else if (Array.isArray(catRes)) setCategories(catRes);
       } catch (err) {
         console.error(err);
       }
@@ -82,7 +85,7 @@ export default function CreateTicket() {
           categoryId: selectedCategoryId || undefined,
           subcategoryId: selectedSubcategoryId || undefined,
           name: user?.name || "Employee",
-          email: user?.email || "employee@abhiyanta.com",
+          email: user?.email || "",
           createdBy: {
             id: user?.id,
             name: user?.name,
@@ -93,7 +96,7 @@ export default function CreateTicket() {
       }).then((r) => r.json());
 
       if (res.success || res.ticket) {
-        const code = res.ticket?.ticketCode || `INC-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+        const code = res.ticket?.ticketCode || res.id || "TICKET-LOGGED";
         setCreatedTicketCode(code);
         toast({
           title: "Service Request Logged",
@@ -269,7 +272,7 @@ export default function CreateTicket() {
             </label>
             <input
               type="text"
-              placeholder="e.g. ABH-LAP-2024-089"
+              placeholder="e.g. AST-LAP-2024-089"
               value={assetInfo}
               onChange={(e) => setAssetInfo(e.target.value)}
               className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-600"

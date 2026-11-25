@@ -5,7 +5,7 @@ const crypto = require("crypto");
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding Abhiyanta ServiceHub database...");
+  console.log("Seeding ServiceHub database...");
 
   // 1. Roles
   const adminRole = await prisma.role.upsert({
@@ -13,12 +13,19 @@ async function main() {
     update: {},
     create: {
       name: "Super Admin",
-      description: "Full system administration across Abhiyanta ServiceHub",
+      description: "Full system administration across ServiceHub",
       isDefault: false,
       permissions: [
         "issue::create", "issue::read", "issue::update", "issue::delete",
-        "user::create", "user::read", "user::update", "user::delete",
-        "admin::access", "sla::manage", "catalog::manage", "report::view"
+        "issue::assign", "issue::transfer", "issue::comment",
+        "user::create", "user::read", "user::update", "user::delete", "user::manage",
+        "role::create", "role::read", "role::update", "role::delete", "role::manage",
+        "client::create", "client::read", "client::update", "client::delete",
+        "document::create", "document::read", "document::update", "document::delete",
+        "webhook::create", "webhook::read", "webhook::delete",
+        "settings::view", "settings::manage", "email_template::manage",
+        "time_entry::create", "time_entry::read",
+        "admin::access", "admin::panel", "sla::manage", "catalog::manage", "report::view"
       ],
     },
   });
@@ -31,7 +38,10 @@ async function main() {
       description: "Can triage, assign, update, and resolve enterprise tickets",
       isDefault: false,
       permissions: [
-        "issue::create", "issue::read", "issue::update", "report::view"
+        "issue::create", "issue::read", "issue::update", "issue::assign",
+        "issue::transfer", "issue::comment", "user::read", "client::read",
+        "document::create", "document::read", "document::update",
+        "time_entry::create", "time_entry::read", "report::view"
       ],
     },
   });
@@ -41,9 +51,12 @@ async function main() {
     update: {},
     create: {
       name: "Employee",
-      description: "Standard Abhiyanta employee requester role",
+      description: "Standard employee requester role",
       isDefault: true,
-      permissions: ["issue::create", "issue::read"],
+      permissions: [
+        "issue::create", "issue::read", "issue::comment",
+        "document::create", "document::read", "document::update"
+      ],
     },
   });
 
@@ -196,51 +209,52 @@ async function main() {
     slaMap[policy.priority] = p;
   }
 
-  // 6. Enterprise Users (Abhiyanta India Solutions Pvt. Ltd.)
-  const defaultPasswordHash = await bcrypt.hash("Abhiyanta@2026", 10);
+  // 6. Enterprise Users
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD || "ServiceHub@2026";
+  const defaultPasswordHash = await bcrypt.hash(defaultPassword, 10);
 
   const users = [
     {
       name: "Aarav Sharma",
-      email: "aarav.sharma@abhiyanta.com",
+      email: "aarav.sharma@servicehub.local",
       isAdmin: true,
       departmentId: deptMap["IT Infrastructure"]?.id,
       teamId: teamMap["Cloud & Infrastructure"]?.id,
-      role: "Super Admin",
+      roleId: adminRole.id,
       external_user: false,
     },
     {
       name: "Neha Patil",
-      email: "neha.patil@abhiyanta.com",
+      email: "neha.patil@servicehub.local",
       isAdmin: false,
       departmentId: deptMap["IT Infrastructure"]?.id,
       teamId: teamMap["Tier 1 Service Desk"]?.id,
-      role: "IT Support Agent",
+      roleId: agentRole.id,
       external_user: false,
     },
     {
       name: "Rahul Deshmukh",
-      email: "rahul.deshmukh@abhiyanta.com",
+      email: "rahul.deshmukh@servicehub.local",
       isAdmin: false,
       departmentId: deptMap["SAP Solutions"]?.id,
       teamId: teamMap["SAP Technical & Functional"]?.id,
-      role: "IT Support Agent",
+      roleId: agentRole.id,
       external_user: false,
     },
     {
       name: "Priya Kulkarni",
-      email: "priya.kulkarni@abhiyanta.com",
+      email: "priya.kulkarni@servicehub.local",
       isAdmin: false,
       departmentId: deptMap["Finance & Accounts"]?.id,
-      role: "Employee",
+      roleId: employeeRole.id,
       external_user: false,
     },
     {
       name: "Vikram Joshi",
-      email: "vikram.joshi@abhiyanta.com",
+      email: "vikram.joshi@servicehub.local",
       isAdmin: false,
       departmentId: deptMap["Human Resources"]?.id,
-      role: "Employee",
+      roleId: employeeRole.id,
       external_user: false,
     },
   ];
@@ -257,6 +271,7 @@ async function main() {
         password: defaultPasswordHash,
         firstLogin: false,
         external_user: u.external_user,
+        roles: { set: [{ id: u.roleId }] },
       },
       create: {
         name: u.name,
@@ -268,6 +283,7 @@ async function main() {
         teamId: u.teamId,
         firstLogin: false,
         external_user: u.external_user,
+        roles: { connect: [{ id: u.roleId }] },
       },
     });
     userMap[u.name] = user;
@@ -282,12 +298,13 @@ async function main() {
         client_version: "1.0.0",
         encryption_key: crypto.randomBytes(32),
         first_time_setup: false,
+        roles_active: true,
       },
     });
   } else {
     await prisma.config.update({
       where: { id: conf.id },
-      data: { first_time_setup: false, client_version: "1.0.0" },
+      data: { first_time_setup: false, client_version: "1.0.0", roles_active: true },
     });
   }
 
@@ -359,15 +376,15 @@ async function main() {
   // 8. Knowledge Base Articles
   const kbArticles = [
     {
-      title: "How to Connect to Abhiyanta Corporate VPN (GlobalProtect)",
-      content: `### Connecting to Abhiyanta Corporate VPN\n\n1. Launch the **Palo Alto GlobalProtect** client on your laptop.\n2. In the Portal address field, enter: \`vpn.abhiyanta.com\`.\n3. Click **Connect**.\n4. When prompted, authenticate using your Abhiyanta single sign-on credentials (\`user@abhiyanta.com\`) and approve the push notification on your Microsoft Authenticator.\n5. Once connected, your status indicator will display a green checkmark.\n\n*Note:* Split-tunneling is enabled for standard web browsing, while internal ERP and code repositories route securely through the corporate tunnel.`,
+      title: "How to Connect to Corporate VPN (GlobalProtect)",
+      content: `### Connecting to Corporate VPN\n\n1. Launch the **Palo Alto GlobalProtect** client on your laptop.\n2. In the Portal address field, enter: \`vpn.servicehub.local\`.\n3. Click **Connect**.\n4. When prompted, authenticate using your corporate single sign-on credentials (\`user@servicehub.local\`) and approve the push notification on your Microsoft Authenticator.\n5. Once connected, your status indicator will display a green checkmark.\n\n*Note:* Split-tunneling is enabled for standard web browsing, while internal ERP and code repositories route securely through the corporate tunnel.`,
       tags: ["vpn", "network", "remote-access", "globalprotect"],
       author: "Neha Patil",
       public: true,
     },
     {
       title: "Setting Up Microsoft 365 and Teams on New Device",
-      content: `### Microsoft 365 Enterprise Configuration Guide\n\n1. Navigate to \`https://portal.office.com\` and log in with your Abhiyanta credentials.\n2. Click **Install Office** to download the standard corporate enterprise package.\n3. Open Microsoft Teams and sign in.\n4. Ensure notifications are permitted for urgent IT and project alerts.\n\nFor mobile setup, download Outlook and Teams from the Company Portal app managed via Microsoft Intune.`,
+      content: `### Microsoft 365 Enterprise Configuration Guide\n\n1. Navigate to \`https://portal.office.com\` and log in with your corporate credentials.\n2. Click **Install Office** to download the standard corporate enterprise package.\n3. Open Microsoft Teams and sign in.\n4. Ensure notifications are permitted for urgent IT and project alerts.\n\nFor mobile setup, download Outlook and Teams from the Company Portal app managed via Microsoft Intune.`,
       tags: ["microsoft365", "teams", "outlook", "office"],
       author: "Aarav Sharma",
       public: true,
@@ -380,8 +397,8 @@ async function main() {
       public: true,
     },
     {
-      title: "Wi-Fi Connectivity Guide: Abhiyanta-Corporate Network",
-      content: `### Connecting to the Office Wireless Network\n\n- **SSID:** \`Abhiyanta-Secure\`\n- **Security:** WPA3-Enterprise (802.1X)\n- **EAP Method:** PEAP\n- **Phase 2 Authentication:** MSCHAPv2\n- **Identity:** Your complete corporate email address\n- **Password:** Your Windows Domain Password\n\nIf the connection certificate prompt appears, verify the server fingerprint matches \`radius.internal.abhiyanta.com\` and click **Trust**.`,
+      title: "Wi-Fi Connectivity Guide: Corporate Wireless Network",
+      content: `### Connecting to the Office Wireless Network\n\n- **SSID:** \`ServiceHub-Secure\`\n- **Security:** WPA3-Enterprise (802.1X)\n- **EAP Method:** PEAP\n- **Phase 2 Authentication:** MSCHAPv2\n- **Identity:** Your complete corporate email address\n- **Password:** Your Windows Domain Password\n\nIf the connection certificate prompt appears, verify the server fingerprint matches \`radius.internal.servicehub.local\` and click **Trust**.`,
       tags: ["wifi", "network", "office", "infrastructure"],
       author: "Neha Patil",
       public: true,
@@ -416,7 +433,7 @@ async function main() {
       location: "Pune Headquarters - Tower B",
       contactMethod: "Microsoft Teams",
       name: "Priya Kulkarni",
-      email: "priya.kulkarni@abhiyanta.com",
+      email: "priya.kulkarni@servicehub.local",
       departmentId: deptMap["IT Infrastructure"]?.id,
       categoryId: catMap["Network & Connectivity"]?.id,
       subcategoryId: subcatMap["Corporate VPN Access"]?.id,
@@ -427,7 +444,7 @@ async function main() {
       createdBy: {
         id: userMap["Priya Kulkarni"]?.id,
         name: "Priya Kulkarni",
-        email: "priya.kulkarni@abhiyanta.com",
+        email: "priya.kulkarni@servicehub.local",
       },
     },
     {
@@ -449,7 +466,7 @@ async function main() {
       location: "Mumbai Corporate Office",
       contactMethod: "Email",
       name: "Vikram Joshi",
-      email: "vikram.joshi@abhiyanta.com",
+      email: "vikram.joshi@servicehub.local",
       departmentId: deptMap["SAP Solutions"]?.id,
       categoryId: catMap["SAP ERP"]?.id,
       subcategoryId: subcatMap["SAP S/4HANA Access"]?.id,
@@ -460,7 +477,7 @@ async function main() {
       createdBy: {
         id: userMap["Vikram Joshi"]?.id,
         name: "Vikram Joshi",
-        email: "vikram.joshi@abhiyanta.com",
+        email: "vikram.joshi@servicehub.local",
       },
     },
     {
@@ -482,7 +499,7 @@ async function main() {
       location: "Bengaluru Tech Hub - Floor 3",
       contactMethod: "In Person",
       name: "Priya Kulkarni",
-      email: "priya.kulkarni@abhiyanta.com",
+      email: "priya.kulkarni@servicehub.local",
       departmentId: deptMap["IT Infrastructure"]?.id,
       categoryId: catMap["Hardware"]?.id,
       subcategoryId: subcatMap["Monitor & Peripherals"]?.id,
@@ -492,7 +509,7 @@ async function main() {
       createdBy: {
         id: userMap["Priya Kulkarni"]?.id,
         name: "Priya Kulkarni",
-        email: "priya.kulkarni@abhiyanta.com",
+        email: "priya.kulkarni@servicehub.local",
       },
     },
     {
@@ -514,7 +531,7 @@ async function main() {
       location: "Pune Headquarters - Tower A",
       contactMethod: "Email",
       name: "Vikram Joshi",
-      email: "vikram.joshi@abhiyanta.com",
+      email: "vikram.joshi@servicehub.local",
       departmentId: deptMap["Application Support"]?.id,
       categoryId: catMap["Software & Applications"]?.id,
       subcategoryId: subcatMap["Development Tooling"]?.id,
@@ -526,7 +543,7 @@ async function main() {
       createdBy: {
         id: userMap["Vikram Joshi"]?.id,
         name: "Vikram Joshi",
-        email: "vikram.joshi@abhiyanta.com",
+        email: "vikram.joshi@servicehub.local",
       },
     },
   ];
@@ -573,7 +590,7 @@ async function main() {
     },
   });
 
-  console.log("Seeding completed successfully for Abhiyanta ServiceHub!");
+  console.log("Seeding completed successfully for ServiceHub!");
 }
 
 main()

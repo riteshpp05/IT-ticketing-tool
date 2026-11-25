@@ -46,7 +46,7 @@ export default function Login({}) {
       await fetch(`/api/v1/auth/password-reset/password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, password }),
+        body: JSON.stringify({ code, uuid: router.query.token, password }),
       })
         .then((res) => res.json())
         .then((res) => {
@@ -62,7 +62,7 @@ export default function Login({}) {
               variant: "destructive",
               title: "Error",
               description:
-                "Unable to reset password. Please reach out to your IT administrator at it-support@abhiyanta.com.",
+                "Unable to reset password. Please reach out to your IT administrator at it-support@servicehub.local.",
             });
           }
         });
@@ -73,10 +73,10 @@ export default function Login({}) {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div className="mx-auto w-14 h-14 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20 text-white font-bold text-2xl tracking-wider mb-4">
-          A
+          S
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Abhiyanta ServiceHub
+          ServiceHub
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Set New Account Password
@@ -155,7 +155,7 @@ export default function Login({}) {
         </div>
 
         <div className="mt-8 text-center flex flex-col space-y-1 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700 dark:text-slate-300">Abhiyanta India Solutions Pvt. Ltd.</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-300">ServiceHub</span>
           <span>Enterprise IT Service Management System</span>
         </div>
       </div>

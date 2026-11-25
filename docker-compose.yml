@@ -1,21 +1,21 @@
 version: "3.8"
 
 services:
-  abhiyanta_postgres:
-    container_name: abhiyanta_postgres
+  servicehub_postgres:
+    container_name: servicehub_postgres
     image: postgres:15-alpine
     restart: always
     ports:
       - "5432:5432"
     volumes:
-      - abhiyanta_pgdata:/var/lib/postgresql/data
+      - servicehub_pgdata:/var/lib/postgresql/data
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: abhiyanta_servicehub
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-servicehub}
 
-  abhiyanta_api:
-    container_name: abhiyanta_servicehub_api
+  servicehub_api:
+    container_name: servicehub_api
     build:
       context: .
       dockerfile: ./apps/api/Dockerfile
@@ -23,15 +23,15 @@ services:
       - "5003:5003"
     restart: always
     depends_on:
-      - abhiyanta_postgres
+      - servicehub_postgres
     environment:
-      DATABASE_URL: "postgresql://postgres:postgres@abhiyanta_postgres:5432/abhiyanta_servicehub?schema=public"
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@servicehub_postgres:5432/${POSTGRES_DB:-servicehub}?schema=public"
       PORT: "5003"
       HOST: "0.0.0.0"
-      SECRET: "AbhiyantaCorporateSecret2026!#"
+      SECRET: ${JWT_SECRET:-c2VydmljZWh1Yi1kZXYtc2VjcmV0LWtleS0yMDI2}
 
-  abhiyanta_client:
-    container_name: abhiyanta_servicehub_web
+  servicehub_client:
+    container_name: servicehub_web
     build:
       context: .
       dockerfile: ./apps/client/Dockerfile
@@ -39,9 +39,10 @@ services:
       - "3000:3000"
     restart: always
     depends_on:
-      - abhiyanta_api
+      - servicehub_api
     environment:
       NEXT_PUBLIC_API_URL: "http://localhost:5003"
+      API_INTERNAL_URL: "http://servicehub_api:5003"
 
 volumes:
-  abhiyanta_pgdata:
+  servicehub_pgdata:

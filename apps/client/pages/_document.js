@@ -8,9 +8,9 @@ export default function Document() {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta
           name="description"
-          content="Abhiyanta ServiceHub - IT Service Management Portal"
+          content="ServiceHub - IT Service Management Portal"
         />
-        <meta name="keywords" content="ITSM, ServiceHub, Abhiyanta, IT Support, Tickets, Helpdesk" />
+        <meta name="keywords" content="ITSM, ServiceHub, IT Support, Tickets, Helpdesk" />
 
         <meta name="theme-color" content="#2563eb" />
         <link rel="manifest" href="/manifest.json" />

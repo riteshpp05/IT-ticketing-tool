@@ -1,16 +1,16 @@
 const seoConfig = {
-  metadataBase: new URL("https://abhiyanta.com"),
+  metadataBase: new URL("https://servicehub.local"),
   title: {
-    template: "Abhiyanta ServiceHub",
+    template: "ServiceHub",
     default:
-      "Abhiyanta ServiceHub - Enterprise IT Service & Ticketing Management",
+      "ServiceHub - Enterprise IT Service & Ticketing Management",
   },
   description:
-    "Abhiyanta ServiceHub provides streamlined IT ticketing and support service management.",
+    "ServiceHub provides streamlined IT ticketing and support service management.",
   themeColor: "#2563EB",
   openGraph: {
     images: "/og-image.png",
-    url: "https://abhiyanta.com",
+    url: "https://servicehub.local",
   },
   manifest: "/site.webmanifest",
   icons: [

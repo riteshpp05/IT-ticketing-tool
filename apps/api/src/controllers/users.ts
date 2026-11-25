@@ -43,7 +43,7 @@ export function userRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const session = await checkSession(request);
 
-      if (session!.isAdmin) {
+      if (session?.isAdmin) {
         const { email, password, name, admin }: any = request.body;
 
         const e = email.toLowerCase();
@@ -85,7 +85,7 @@ export function userRoutes(fastify: FastifyInstance) {
 
       const session = await checkSession(request);
 
-      if (session!.isAdmin) {
+      if (session?.isAdmin) {
         const hashedPass = await bcrypt.hash(password, 10);
         await prisma.user.update({
           where: { id: id },

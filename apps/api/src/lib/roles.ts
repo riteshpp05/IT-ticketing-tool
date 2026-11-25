@@ -69,43 +69,69 @@ export function requirePermission(
   requiredPermissions: Permission | Permission[],
   requireAll: boolean = true
 ) {
-  return async (req: any, res: any, next: any) => {
-    try {
-      const user = await checkSession(req);
-      const config = await prisma.config.findFirst();
+  return async (req: any, res: any) => {
+    const user = await checkSession(req);
+    if (!user) {
+      return res.status(401).send({
+        message: "Unauthorized",
+        success: false,
+      });
+    }
 
-      if (config?.roles_active) {
-        const userWithRoles = user
-          ? await prisma.user.findUnique({
-              where: { id: user.id },
-              include: {
-                roles: true,
-              },
-            })
-          : null;
+    const config = await prisma.config.findFirst();
 
-        if (!userWithRoles) {
-          return res.status(401).send({
-            message: "Unauthorized",
-            success: false,
-          });
-        }
+    if (config?.roles_active) {
+      const userWithRoles = await prisma.user.findUnique({
+        where: { id: user.id },
+        include: {
+          roles: true,
+        },
+      });
 
-        if (!hasPermission(userWithRoles, requiredPermissions, requireAll)) {
-          return res.status(401).send({
-            message:
-              "You do not have the required permission to access this resource.",
-            success: false,
-            status: 403,
-          });
-        }
-
-        return;
-      } else {
-        return;
+      if (!userWithRoles) {
+        return res.status(401).send({
+          message: "Unauthorized",
+          success: false,
+        });
       }
-    } catch (error) {
-      next(error);
+
+      if (!hasPermission(userWithRoles, requiredPermissions, requireAll)) {
+        return res.status(403).send({
+          message:
+            "You do not have the required permission to access this resource.",
+          success: false,
+          status: 403,
+        });
+      }
+
+      return;
+    }
+
+    const permissions = Array.isArray(requiredPermissions)
+      ? requiredPermissions
+      : [requiredPermissions];
+    const adminOnlyPrefixes = [
+      "admin::",
+      "settings::",
+      "role::",
+      "user::create",
+      "user::delete",
+      "user::manage",
+      "webhook::",
+      "email_template::",
+      "sla::",
+      "catalog::",
+    ];
+    const requiresAdmin = permissions.some((p) =>
+      adminOnlyPrefixes.some((prefix) => p.startsWith(prefix))
+    );
+
+    if (requiresAdmin && !user.isAdmin) {
+      return res.status(403).send({
+        message: "Forbidden. Admin access required.",
+        success: false,
+        status: 403,
+      });
     }
   };
 }

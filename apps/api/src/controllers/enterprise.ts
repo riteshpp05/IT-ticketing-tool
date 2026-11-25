@@ -7,7 +7,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // DEPARTMENTS
   // -------------------------------------------------------------
-  fastify.get("/api/v1/departments", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/departments", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const departments = await prisma.department.findMany({
       where: { active: true },
       include: {
@@ -35,7 +37,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // CATEGORIES & SUBCATEGORIES
   // -------------------------------------------------------------
-  fastify.get("/api/v1/categories", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/categories", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const categories = await prisma.category.findMany({
       where: { active: true },
       include: {
@@ -73,7 +77,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // SLA POLICIES & ESCALATION RULES
   // -------------------------------------------------------------
-  fastify.get("/api/v1/sla/policies", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/sla/policies", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const policies = await prisma.sLAPolicy.findMany({
       where: { active: true },
       include: {
@@ -104,7 +110,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // SERVICE CATALOG
   // -------------------------------------------------------------
-  fastify.get("/api/v1/service-catalog", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/service-catalog", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const items = await prisma.serviceCatalogItem.findMany({
       where: { active: true },
       orderBy: { name: "asc" },
@@ -131,9 +139,25 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
     reply.send({ success: true, item });
   });
 
-  fastify.post("/api/v1/service-requests/create", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.post("/api/v1/service-requests/create", {
+    preHandler: requirePermission(["issue::create"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const user = await checkSession(request);
+    if (!user) {
+      return reply.code(401).send({ success: false, message: "Unauthorized" });
+    }
     const { serviceItemId, title, justification, details }: any = request.body;
+
+    if (!serviceItemId) {
+      return reply.code(400).send({ success: false, message: "serviceItemId is required" });
+    }
+
+    const catalogItem = await prisma.serviceCatalogItem.findUnique({
+      where: { id: serviceItemId },
+    });
+    if (!catalogItem) {
+      return reply.code(404).send({ success: false, message: "Service catalog item not found" });
+    }
 
     const count = await prisma.serviceRequest.count();
     const year = new Date().getFullYear();
@@ -142,11 +166,11 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
     const serviceRequest = await prisma.serviceRequest.create({
       data: {
         requestCode,
-        title,
-        justification,
+        title: title || catalogItem.name,
+        justification: justification || "",
         details: details || {},
         serviceItemId,
-        requesterId: user!.id,
+        requesterId: user.id,
         status: "Pending",
       },
       include: {
@@ -169,10 +193,15 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
     reply.send({ success: true, serviceRequest });
   });
 
-  fastify.get("/api/v1/service-requests/my", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/service-requests/my", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const user = await checkSession(request);
+    if (!user) {
+      return reply.code(401).send({ success: false, message: "Unauthorized" });
+    }
     const requests = await prisma.serviceRequest.findMany({
-      where: { requesterId: user!.id },
+      where: { requesterId: user.id },
       include: {
         serviceItem: true,
         approvals: true,
@@ -185,13 +214,16 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // KNOWLEDGE BASE
   // -------------------------------------------------------------
-  fastify.get("/api/v1/knowledge-base", async (request: FastifyRequest, reply: FastifyReply) => {
-    const { query }: any = request.query || {};
+  fastify.get("/api/v1/knowledge-base", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
+    const { query, search }: any = request.query || {};
+    const term = (query ?? search ?? "").trim();
     let whereClause: any = { public: true };
-    if (query && query.trim() !== "") {
+    if (term !== "") {
       whereClause.OR = [
-        { title: { contains: query, mode: "insensitive" } },
-        { content: { contains: query, mode: "insensitive" } },
+        { title: { contains: term, mode: "insensitive" } },
+        { content: { contains: term, mode: "insensitive" } },
       ];
     }
     const articles = await prisma.knowledgeBase.findMany({
@@ -201,7 +233,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
     reply.send({ success: true, articles });
   });
 
-  fastify.get("/api/v1/knowledge-base/:id", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/knowledge-base/:id", {
+    preHandler: requirePermission(["issue::read"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const { id }: any = request.params;
     const article = await prisma.knowledgeBase.findUnique({
       where: { id },
@@ -222,7 +256,7 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
         title,
         content,
         tags: Array.isArray(tags) ? tags : (tags ? [tags] : []),
-        author: user?.name || "Abhiyanta IT Desk",
+        author: user?.name || "ServiceHub IT Desk",
         public: isPublic !== undefined ? Boolean(isPublic) : true,
       },
     });
@@ -249,13 +283,28 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
   // -------------------------------------------------------------
   // ENTERPRISE REPORTING & METRICS
   // -------------------------------------------------------------
-  fastify.get("/api/v1/reports/metrics", async (request: FastifyRequest, reply: FastifyReply) => {
+  fastify.get("/api/v1/reports/metrics", {
+    preHandler: requirePermission(["report::view"]),
+  }, async (request: FastifyRequest, reply: FastifyReply) => {
     const totalTickets = await prisma.ticket.count();
     const openTickets = await prisma.ticket.count({ where: { isComplete: false } });
     const resolvedTickets = await prisma.ticket.count({ where: { isComplete: true } });
     const criticalTickets = await prisma.ticket.count({ where: { priority: "critical", isComplete: false } });
     const breachedSla = await prisma.ticket.count({ where: { slaBreached: true } });
     const unassignedTickets = await prisma.ticket.count({ where: { userId: null, isComplete: false } });
+
+    const resolvedWithTimes = await prisma.ticket.findMany({
+      where: { isComplete: true, resolvedAt: { not: null } },
+      select: { createdAt: true, resolvedAt: true },
+    });
+    let avgMttrHours = 0;
+    if (resolvedWithTimes.length > 0) {
+      const totalMs = resolvedWithTimes.reduce((acc, t) => {
+        const end = t.resolvedAt ? t.resolvedAt.getTime() : t.createdAt.getTime();
+        return acc + Math.max(0, end - t.createdAt.getTime());
+      }, 0);
+      avgMttrHours = Number((totalMs / resolvedWithTimes.length / 3600000).toFixed(1));
+    }
 
     // Tickets by Department
     const depts = await prisma.department.findMany({
@@ -274,6 +323,13 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
       prisma.ticket.count({ where: { priority: "low" } }),
     ]);
 
+    const slaComplianceRate = totalTickets > 0
+      ? Math.round(((totalTickets - breachedSla) / totalTickets) * 100)
+      : 100;
+    const resolutionRate = totalTickets > 0
+      ? Math.round((resolvedTickets / totalTickets) * 100)
+      : 0;
+
     reply.send({
       success: true,
       kpis: {
@@ -283,7 +339,9 @@ export function enterpriseRoutes(fastify: FastifyInstance) {
         criticalTickets,
         breachedSla,
         unassignedTickets,
-        slaComplianceRate: totalTickets > 0 ? Math.round(((totalTickets - breachedSla) / totalTickets) * 100) : 100,
+        slaComplianceRate,
+        resolutionRate,
+        avgMttrHours,
       },
       departmentDistribution: depts.map((d) => ({ name: d.name, count: d._count.tickets })),
       priorityDistribution: [

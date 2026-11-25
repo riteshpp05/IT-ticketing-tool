@@ -78,7 +78,7 @@ export default function Tickets() {
     }
   );
 
-  const user = useUser();
+  const { user } = useUser();
 
   const high = "bg-red-100 text-red-800";
   const low = "bg-blue-100 text-blue-800";
@@ -86,14 +86,17 @@ export default function Tickets() {
 
   const [filterSelected, setFilterSelected] = useState();
   const [selectedPriorities, setSelectedPriorities] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
     const saved = localStorage.getItem("closed_selectedPriorities");
     return saved ? JSON.parse(saved) : [];
   });
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
     const saved = localStorage.getItem("closed_selectedStatuses");
     return saved ? JSON.parse(saved) : [];
   });
   const [selectedAssignees, setSelectedAssignees] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
     const saved = localStorage.getItem("closed_selectedAssignees");
     return saved ? JSON.parse(saved) : [];
   });
@@ -541,7 +544,7 @@ export default function Tickets() {
                 }
 
                 return (
-                  <ContextMenu>
+                  <ContextMenu key={ticket.id}>
                     <ContextMenuTrigger>
                       <Link href={`/issue/${ticket.id}`}>
                         <div className="flex flex-row w-full bg-white dark:bg-[#0A090C] dark:hover:bg-slate-800/60 border-b-[1px] p-1.5 justify-between px-6 hover:bg-gray-100">
@@ -636,14 +639,14 @@ export default function Tickets() {
                                     updateTicketAssignee(ticket.id, undefined)
                                   }
                                 >
-                                  <div
-                                    className={cn(
-                                      "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
-                                      ticket.assignedTo?.name === user.name
-                                        ? "bg-primary text-primary-foreground"
-                                        : "opacity-50 [&_svg]:invisible"
-                                    )}
-                                  >
+                                    <div
+                                      className={cn(
+                                        "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                                        ticket.assignedTo?.name === user?.name
+                                          ? "bg-primary text-primary-foreground"
+                                          : "opacity-50 [&_svg]:invisible"
+                                      )}
+                                    >
                                     <CheckIcon className={cn("h-4 w-4")} />
                                   </div>
                                   <span>Unassigned</span>
@@ -730,7 +733,7 @@ export default function Tickets() {
                         Share Link
                       </ContextMenuItem>
 
-                      {user.isAdmin && (
+                      {user?.isAdmin && (
                         <>
                           <ContextMenuSeparator />
 

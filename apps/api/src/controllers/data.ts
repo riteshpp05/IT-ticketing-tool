@@ -111,11 +111,14 @@ export function dataRoutes(fastify: FastifyInstance) {
   // Get all logs
   fastify.get(
     "/api/v1/data/logs",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const logs = await import("fs/promises").then((fs) =>
-        fs.readFile("logs.log", "utf-8")
-      );
-      reply.send({ logs: logs });
+    {
+      preHandler: requirePermission(["admin::access"]),
+    },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
+      const logs = await import("fs/promises")
+        .then((fs) => fs.readFile("logs.log", "utf-8"))
+        .catch(() => "");
+      reply.send({ logs });
     }
   );
 }

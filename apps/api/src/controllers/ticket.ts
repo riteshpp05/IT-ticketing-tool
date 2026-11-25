@@ -58,7 +58,11 @@ export function ticketRoutes(fastify: FastifyInstance) {
 
       const user = await checkSession(request);
 
-      const count = await prisma.ticket.count();
+      const lastTicket = await prisma.ticket.findFirst({
+        orderBy: { Number: "desc" },
+        select: { Number: true },
+      });
+      const nextNum = (lastTicket?.Number ?? 0) + 1;
       const currentYear = new Date().getFullYear();
       let prefix = "REQ";
       const ticketTypeStr = (type || "support").toLowerCase();
@@ -71,7 +75,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
       } else if (ticketTypeStr === "software") {
         prefix = "SW";
       }
-      const ticketCode = `${prefix}-${currentYear}-${String(count + 1).padStart(6, "0")}`;
+      const ticketCode = `${prefix}-${currentYear}-${String(nextNum).padStart(6, "0")}`;
 
       const ticket: any = await prisma.ticket.create({
         data: {
@@ -131,18 +135,20 @@ export function ticketRoutes(fastify: FastifyInstance) {
         },
       });
 
-      if (!email && !validateEmail(email)) {
+      if (email && validateEmail(email)) {
         await sendTicketCreate(ticket);
       }
 
-      if (engineer && engineer.name !== "Unassigned") {
+      if (engineer && engineer.name !== "Unassigned" && ticket.userId) {
         const assgined = await prisma.user.findUnique({
           where: {
             id: ticket.userId,
           },
         });
 
-        await sendAssignedEmail(assgined!.email);
+        if (assgined?.email) {
+          await sendAssignedEmail(assgined.email);
+        }
 
         await assignedNotification(engineer, ticket, user);
       }
@@ -183,6 +189,10 @@ export function ticketRoutes(fastify: FastifyInstance) {
         message: "Ticket created correctly",
         success: true,
         id: ticket.id,
+        ticket: {
+          id: ticket.id,
+          ticketCode: ticket.ticketCode,
+        },
       });
     }
   );
@@ -202,14 +212,22 @@ export function ticketRoutes(fastify: FastifyInstance) {
         createdBy,
       }: any = request.body;
 
+      const lastTicket = await prisma.ticket.findFirst({
+        orderBy: { Number: "desc" },
+        select: { Number: true },
+      });
+      const nextNum = (lastTicket?.Number ?? 0) + 1;
+      const ticketCode = `REQ-${new Date().getFullYear()}-${String(nextNum).padStart(6, "0")}`;
+
       const ticket: any = await prisma.ticket.create({
         data: {
           name,
           title,
-          detail: JSON.stringify(detail),
+          detail: typeof detail === "object" ? JSON.stringify(detail) : detail,
           priority: priority ? priority : "low",
           email,
           type: type ? type.toLowerCase() : "support",
+          ticketCode,
           createdBy: createdBy
             ? {
                 id: createdBy.id,
@@ -226,7 +244,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
               : undefined,
           fromImap: false,
           assignedTo:
-            engineer && engineer.name !== "Unassigned"
+            engineer && engineer.name !== "Unassigned" && engineer.id
               ? {
                   connect: { id: engineer.id },
                 }
@@ -235,18 +253,20 @@ export function ticketRoutes(fastify: FastifyInstance) {
         },
       });
 
-      if (!email && !validateEmail(email)) {
+      if (email && validateEmail(email)) {
         await sendTicketCreate(ticket);
       }
 
-      if (engineer && engineer.name !== "Unassigned") {
+      if (engineer && engineer.name !== "Unassigned" && ticket.userId) {
         const assgined = await prisma.user.findUnique({
           where: {
             id: ticket.userId,
           },
         });
 
-        await sendAssignedEmail(assgined!.email);
+        if (assgined?.email) {
+          await sendAssignedEmail(assgined.email);
+        }
 
         const user = await checkSession(request);
 
@@ -329,6 +349,13 @@ export function ticketRoutes(fastify: FastifyInstance) {
         },
       });
 
+      if (!ticket) {
+        return reply.code(404).send({
+          success: false,
+          message: "Ticket not found",
+        });
+      }
+
       const timeTracking = await prisma.timeTracking.findMany({
         where: {
           ticketId: id,
@@ -344,7 +371,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
 
       const comments = await prisma.comment.findMany({
         where: {
-          ticketId: ticket!.id,
+          ticketId: ticket.id,
         },
         include: {
           user: {
@@ -445,10 +472,10 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all tickets (admin)
   fastify.get(
     "/api/v1/tickets/all",
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const bearer = request.headers.authorization!.split(" ")[1];
-      const token = checkToken(bearer);
-
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
       const tickets = await prisma.ticket.findMany({
         where: { hidden: false },
         orderBy: [
@@ -488,12 +515,17 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all open tickets for a user
   fastify.get(
     "/api/v1/tickets/user/open",
-
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
       const tickets = await prisma.ticket.findMany({
-        where: { isComplete: false, userId: user!.id, hidden: false },
+        where: { isComplete: false, userId: user.id, hidden: false },
         include: {
           client: {
             select: { id: true, name: true, number: true },
@@ -517,8 +549,10 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all closed tickets
   fastify.get(
     "/api/v1/tickets/completed",
-
-    async (request: FastifyRequest, reply: FastifyReply) => {
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
       const tickets = await prisma.ticket.findMany({
         where: { isComplete: true, hidden: false },
         include: {
@@ -544,8 +578,10 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all unassigned tickets
   fastify.get(
     "/api/v1/tickets/unassigned",
-
-    async (request: FastifyRequest, reply: FastifyReply) => {
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
       const tickets = await prisma.ticket.findMany({
         where: {
           isComplete: false,
@@ -829,7 +865,7 @@ export function ticketRoutes(fastify: FastifyInstance) {
               content: `Ticket ${ticket.id} created by ${ticket.email}, has had it's status changed to ${s}`,
               avatar_url:
                 "https://avatars.githubusercontent.com/u/76014454?s=200&v=4",
-              username: "Abhiyanta ServiceHub",
+              username: "ServiceHub",
             };
             axios
               .post(url, message)
@@ -925,8 +961,16 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all tickets that created via imap
   fastify.get(
     "/api/v1/tickets/imap/all",
-
-    async (request: FastifyRequest, reply: FastifyReply) => {}
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
+    async (_request: FastifyRequest, reply: FastifyReply) => {
+      const tickets = await prisma.ticket.findMany({
+        where: { fromImap: true, hidden: false },
+        orderBy: [{ createdAt: "desc" }],
+      });
+      return reply.send({ success: true, tickets });
+    }
   );
 
   // GET all ticket templates
@@ -1003,12 +1047,17 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all open tickets for an external user
   fastify.get(
     "/api/v1/tickets/user/open/external",
-
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
       const tickets = await prisma.ticket.findMany({
-        where: { isComplete: false, email: user!.email, hidden: false },
+        where: { isComplete: false, email: user.email, hidden: false },
         include: {
           client: {
             select: { id: true, name: true, number: true },
@@ -1032,12 +1081,17 @@ export function ticketRoutes(fastify: FastifyInstance) {
   // Get all closed tickets for an external user
   fastify.get(
     "/api/v1/tickets/user/closed/external",
-
+    {
+      preHandler: requirePermission(["issue::read"]),
+    },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
       const tickets = await prisma.ticket.findMany({
-        where: { isComplete: true, email: user!.email, hidden: false },
+        where: { isComplete: true, email: user.email, hidden: false },
         include: {
           client: {
             select: { id: true, name: true, number: true },
@@ -1066,9 +1120,12 @@ export function ticketRoutes(fastify: FastifyInstance) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
       const tickets = await prisma.ticket.findMany({
-        where: { email: user!.email, hidden: false },
+        where: { email: user.email, hidden: false },
         include: {
           client: {
             select: { id: true, name: true, number: true },
@@ -1097,41 +1154,50 @@ export function ticketRoutes(fastify: FastifyInstance) {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       const { id }: any = request.params;
-
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
-      if (id) {
-        const ticket = await prisma.ticket.findUnique({
-          where: { id: id },
-        });
-
-        const following = ticket?.following as string[];
-
-        if (following.includes(user!.id)) {
-          reply.send({
-            success: false,
-            message: "You are already following this issue",
-          });
-        }
-
-        if (ticket) {
-          await prisma.ticket.update({
-            where: { id: id },
-            data: {
-              following: [...following, user!.id],
-            },
-          });
-        } else {
-          reply.status(400).send({
-            success: false,
-            message: "No ticket ID provided",
-          });
-        }
-
-        reply.send({
-          success: true,
+      if (!id) {
+        return reply.status(400).send({
+          success: false,
+          message: "No ticket ID provided",
         });
       }
+
+      const ticket = await prisma.ticket.findUnique({
+        where: { id: id },
+      });
+
+      if (!ticket) {
+        return reply.status(404).send({
+          success: false,
+          message: "Ticket not found",
+        });
+      }
+
+      const following = Array.isArray(ticket.following)
+        ? (ticket.following as string[])
+        : [];
+
+      if (following.includes(user.id)) {
+        return reply.send({
+          success: false,
+          message: "You are already following this issue",
+        });
+      }
+
+      await prisma.ticket.update({
+        where: { id: id },
+        data: {
+          following: [...following, user.id],
+        },
+      });
+
+      return reply.send({
+        success: true,
+      });
     }
   );
 
@@ -1144,39 +1210,49 @@ export function ticketRoutes(fastify: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) => {
       const { id }: any = request.params;
       const user = await checkSession(request);
+      if (!user) {
+        return reply.code(401).send({ success: false, message: "Unauthorized" });
+      }
 
-      if (id) {
-        const ticket = await prisma.ticket.findUnique({
-          where: { id: id },
-        });
-
-        const following = ticket?.following as string[];
-
-        if (!following.includes(user!.id)) {
-          return reply.send({
-            success: false,
-            message: "You are not following this issue",
-          });
-        }
-
-        if (ticket) {
-          await prisma.ticket.update({
-            where: { id: id },
-            data: {
-              following: following.filter((userId) => userId !== user!.id),
-            },
-          });
-        } else {
-          return reply.status(400).send({
-            success: false,
-            message: "No ticket ID provided",
-          });
-        }
-
-        reply.send({
-          success: true,
+      if (!id) {
+        return reply.status(400).send({
+          success: false,
+          message: "No ticket ID provided",
         });
       }
+
+      const ticket = await prisma.ticket.findUnique({
+        where: { id: id },
+      });
+
+      if (!ticket) {
+        return reply.status(404).send({
+          success: false,
+          message: "Ticket not found",
+        });
+      }
+
+      const following = Array.isArray(ticket.following)
+        ? (ticket.following as string[])
+        : [];
+
+      if (!following.includes(user.id)) {
+        return reply.send({
+          success: false,
+          message: "You are not following this issue",
+        });
+      }
+
+      await prisma.ticket.update({
+        where: { id: id },
+        data: {
+          following: following.filter((userId) => userId !== user.id),
+        },
+      });
+
+      return reply.send({
+        success: true,
+      });
     }
   );
 }

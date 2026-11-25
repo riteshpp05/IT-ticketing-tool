@@ -193,16 +193,16 @@ export default function NewLayout({ children }: any) {
                   <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background px-6 pb-4">
                     <div className="flex align-middle flex-row h-14 items-center border-b px-2 gap-x-3">
                       <img
-                        src="/abhiyanta-logo.svg"
-                        alt="Abhiyanta"
+                        src="/logo.svg"
+                        alt="ServiceHub"
                         className="w-8 h-8 shrink-0"
                       />
                       <div className="flex flex-col">
                         <span className="text-sm font-bold tracking-tight text-foreground leading-none">
-                          Abhiyanta
+                          ServiceHub
                         </span>
                         <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 leading-tight tracking-wide">
-                          ServiceHub
+                          IT Service Desk
                         </span>
                       </div>
                     </div>
@@ -329,16 +329,16 @@ export default function NewLayout({ children }: any) {
           <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-background pb-4">
             <div className="flex align-middle flex-row h-14 items-center border-b px-4 gap-x-3">
               <img
-                src="/abhiyanta-logo.svg"
-                alt="Abhiyanta"
+                src="/logo.svg"
+                alt="ServiceHub"
                 className="w-8 h-8 shrink-0"
               />
               <div className="flex flex-col">
                 <span className="text-sm font-bold tracking-tight text-foreground leading-none">
-                  Abhiyanta
+                  ServiceHub
                 </span>
                 <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 leading-tight tracking-wide">
-                  ServiceHub
+                  IT Service Desk
                 </span>
               </div>
             </div>
@@ -501,7 +501,7 @@ export default function NewLayout({ children }: any) {
               <div className="sm:flex hidden w-full justify-start items-center space-x-6">
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 ring-1 ring-inset ring-blue-700/10">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
-                  Abhiyanta ServiceHub v1.0.0
+                  ServiceHub v1.0.0
                 </span>
               </div>
 

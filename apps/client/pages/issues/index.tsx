@@ -27,7 +27,7 @@ export default function Tickets() {
   const { t } = useTranslation("peppermint");
 
   const token = getCookie("session");
-  const user = useUser();
+  const { user } = useUser();
   
   // Fetch tickets data
   const { data, status, refetch } = useQuery(
@@ -151,7 +151,7 @@ export default function Tickets() {
           onStatusChange={updateTicketStatus}
           onAssigneeChange={updateTicketAssignee}
           onPriorityChange={updateTicketPriority}
-          onDelete={user.isAdmin ? deleteTicket : undefined}
+          onDelete={user?.isAdmin ? deleteTicket : undefined}
           users={users}
           currentUser={user}
           uiSettings={uiSettings}

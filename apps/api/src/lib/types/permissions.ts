@@ -48,7 +48,11 @@ export type SystemPermission =
   | 'settings::manage'
   | 'webhook::manage'
   | 'integration::manage'
-  | 'email_template::manage';
+  | 'email_template::manage'
+  | 'admin::access'
+  | 'sla::manage'
+  | 'catalog::manage'
+  | 'report::view';
 
 export type TimeTrackingPermission =
   | 'time_entry::create'

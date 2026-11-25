@@ -38,12 +38,12 @@ export default function EnterpriseReports() {
       <div className="border-b border-slate-200 dark:border-slate-800 pb-5">
         <div className="flex items-center space-x-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-1 rounded-md border border-blue-200 dark:border-blue-900/50">
-            Executive Analytics & Performance
+            Executive Analytics &amp; Performance
           </span>
-          <span className="text-xs text-slate-400">Abhiyanta India Solutions Pvt. Ltd.</span>
+          <span className="text-xs text-slate-400">ServiceHub Analytics</span>
         </div>
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mt-2">
-          ITSM Service Desk Reports & SLA Adherence
+          ITSM Service Desk Reports &amp; SLA Adherence
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           High-level operational metrics, ticket resolution throughput, and department workload distribution.
@@ -55,7 +55,7 @@ export default function EnterpriseReports() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Volume</span>
           <div className="text-3xl font-bold text-slate-900 dark:text-white mt-2">
-            {metrics?.totalTickets || 14}
+            {loading ? "—" : metrics?.kpis?.totalTickets ?? 0}
           </div>
           <span className="text-xs text-emerald-600 mt-1 inline-block">Active Corporate Lifetime</span>
         </div>
@@ -63,7 +63,7 @@ export default function EnterpriseReports() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">SLA Adherence Rate</span>
           <div className="text-3xl font-bold text-blue-600 mt-2">
-            {metrics?.slaComplianceRate || "98.2%"}
+            {loading ? "—" : `${metrics?.kpis?.slaComplianceRate ?? 100}%`}
           </div>
           <span className="text-xs text-slate-400 mt-1 inline-block">Target Benchmark: 95.0%</span>
         </div>
@@ -71,7 +71,7 @@ export default function EnterpriseReports() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Resolution Rate</span>
           <div className="text-3xl font-bold text-emerald-600 mt-2">
-            {metrics?.resolutionRate || "87.5%"}
+            {loading ? "—" : `${metrics?.kpis?.resolutionRate ?? 0}%`}
           </div>
           <span className="text-xs text-slate-400 mt-1 inline-block">Closed vs. Logged</span>
         </div>
@@ -79,7 +79,7 @@ export default function EnterpriseReports() {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 shadow-sm">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Average MTTR</span>
           <div className="text-3xl font-bold text-purple-600 mt-2">
-            3.4 hrs
+            {loading ? "—" : `${metrics?.kpis?.avgMttrHours ?? 0} hrs`}
           </div>
           <span className="text-xs text-slate-400 mt-1 inline-block">Mean Time to Resolve</span>
         </div>
@@ -97,8 +97,10 @@ export default function EnterpriseReports() {
           </div>
 
           <div className="space-y-3 pt-2">
-            {metrics?.departmentBreakdown?.length > 0 ? (
-              metrics.departmentBreakdown.map((d: any) => (
+            {loading ? (
+              <p className="text-xs text-slate-400">Loading department telemetry...</p>
+            ) : metrics?.departmentDistribution?.length > 0 ? (
+              metrics.departmentDistribution.map((d: any) => (
                 <div key={d.name} className="space-y-1">
                   <div className="flex justify-between text-xs font-medium">
                     <span className="text-slate-700 dark:text-slate-300">{d.name}</span>
@@ -107,13 +109,13 @@ export default function EnterpriseReports() {
                   <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
                     <div
                       className="bg-blue-600 h-full rounded-full"
-                      style={{ width: `${Math.min(100, (d.count / (metrics.totalTickets || 1)) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (d.count / (metrics?.kpis?.totalTickets || 1)) * 100)}%` }}
                     />
                   </div>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-slate-400">Loading department telemetry...</p>
+              <p className="text-xs text-slate-400">No department ticket data yet.</p>
             )}
           </div>
         </div>
