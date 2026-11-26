@@ -12,7 +12,7 @@ import {
 import TicketsMobileList from "../../components/TicketsMobileList";
 
 const fetchALLTIckets = async () => {
-  const res = await fetch(`/api/v1/tickets/all/admin`, {
+  const res = await fetch(`/api/v1/tickets/all`, {
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${getCookie("session")}`,
@@ -266,16 +266,16 @@ export default function Clients() {
         accessor: "priority",
         id: "priority",
         Cell: ({ row, value }) => {
-          let p = value;
+          let p = typeof value === "string" ? value.toLowerCase() : "";
           let badge;
 
-          if (p === "Low") {
+          if (p === "low") {
             badge = low;
           }
-          if (p === "Normal") {
+          if (p === "normal" || p === "medium") {
             badge = normal;
           }
-          if (p === "High") {
+          if (p === "high") {
             badge = high;
           }
 
@@ -360,7 +360,7 @@ export default function Clients() {
               )}
               {status === "success" && (
                 <>
-                  {data.tickets && data.tickets.length > 0 && (
+                  {Array.isArray(data?.tickets) && data.tickets.length > 0 && (
                     <>
                       <div className="hidden sm:block ">
                         <Table columns={columns} data={data.tickets} />
@@ -372,7 +372,7 @@ export default function Clients() {
                     </>
                   )}
 
-                  {data.tickets.length === 0 && (
+                  {(!data?.tickets || data.tickets.length === 0) && (
                     <>
                       <div className="text-center mt-72">
                         <svg

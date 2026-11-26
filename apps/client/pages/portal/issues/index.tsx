@@ -44,23 +44,23 @@ export default function Tickets() {
             <div className="py-2 px-6 bg-gray-200 dark:bg-[#0A090C] border-b-[1px] flex flex-row items-center justify-between">
               <span className="text-sm font-bold">All Tickets</span>
             </div>
-            {data.tickets.length > 0 ? (
+            {Array.isArray(data?.tickets) && data.tickets.length > 0 ? (
               data.tickets.map((ticket) => {
-                let p = ticket.priority;
+                let p = typeof ticket.priority === "string" ? ticket.priority.toLowerCase() : "";
                 let badge;
 
-                if (p === "Low") {
+                if (p === "low") {
                   badge = low;
                 }
-                if (p === "Normal") {
+                if (p === "normal" || p === "medium") {
                   badge = normal;
                 }
-                if (p === "High") {
+                if (p === "high") {
                   badge = high;
                 }
 
                 return (
-                  <Link href={`/portal/issue/${ticket.id}`}>
+                  <Link key={ticket.id} href={`/portal/issue/${ticket.id}`}>
                     <div className="flex flex-row w-full bg-white dark:bg-[#0A090C] dark:hover:bg-green-600 border-b-[1px] p-1.5 justify-between px-6 hover:bg-gray-100">
                       <div className="flex flex-row items-center space-x-3">
                         <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700">

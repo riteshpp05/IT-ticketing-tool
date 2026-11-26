@@ -49,27 +49,27 @@ export default function Tickets() {
           <div className="flex flex-col">
             <div className="py-2 px-6 flex flex-row items-center justify-between bg-gray-200 dark:bg-[#0A090C] border-b-[1px]">
               <span className="text-sm font-bold">
-                You have {data.tickets.length} open ticket
-                {data.tickets.length > 1 ? "'s" : ""}
+                You have {(data?.tickets || []).length} open ticket
+                {(data?.tickets || []).length === 1 ? "" : "'s"}
               </span>
             </div>
-            {data.tickets.length > 0 ? (
+            {Array.isArray(data?.tickets) && data.tickets.length > 0 ? (
               data.tickets.map((ticket) => {
-                let p = ticket.priority;
+                let p = typeof ticket.priority === "string" ? ticket.priority.toLowerCase() : "";
                 let badge;
 
-                if (p === "Low") {
+                if (p === "low") {
                   badge = low;
                 }
-                if (p === "Normal") {
+                if (p === "normal" || p === "medium") {
                   badge = normal;
                 }
-                if (p === "High") {
+                if (p === "high") {
                   badge = high;
                 }
 
                 return (
-                  <Link href={`/portal/issue/${ticket.id}`}>
+                  <Link key={ticket.id} href={`/portal/issue/${ticket.id}`}>
                     <div className="flex flex-row w-full bg-white dark:bg-[#0A090C] dark:hover:bg-green-600 border-b-[1px] p-2 justify-between px-6 hover:bg-gray-100">
                       <div className="flex flex-row space-x-3 items-center">
                         <span className="font-mono text-xs px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold border border-slate-200 dark:border-slate-700">

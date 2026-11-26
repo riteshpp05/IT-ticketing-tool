@@ -1,6 +1,6 @@
 export function track() {
   return {
-    capture: () => {},
+    capture: (_payload?: Record<string, any>) => {},
     shutdownAsync: async () => {},
   };
 }

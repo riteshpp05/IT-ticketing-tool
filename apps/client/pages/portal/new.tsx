@@ -13,6 +13,7 @@ import {
 } from "@heroicons/react/20/solid";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
+import { getCookie } from "cookies-next";
 import { useUser } from "../../store/session";
 import { toast } from "@/shadcn/hooks/use-toast";
 
@@ -55,19 +56,20 @@ export default function ClientTicketNew() {
       method: "POST",
       headers: {
         "content-type": "application/json",
+        Authorization: `Bearer ${getCookie("session")}`,
       },
       body: JSON.stringify({
-        name: user.name,
+        name: user?.name || "",
         title: subject,
-        email: user.email,
+        email: user?.email || "",
         detail: description,
         priority: priority.name,
         type: selected.name,
         createdBy: {
-          id: user.id,
-          name: user.name,
-          role: user.role,
-          email: user.email,
+          id: user?.id,
+          name: user?.name,
+          role: user?.role,
+          email: user?.email,
         },
       }),
     })

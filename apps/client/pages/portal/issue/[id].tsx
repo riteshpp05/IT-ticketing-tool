@@ -37,7 +37,11 @@ export default function Ticket() {
     return res.json();
   };
 
-  const { data, status, refetch } = useQuery("fetchTickets", fetchTicketById);
+  const { data, status, refetch } = useQuery(
+    ["fetchTickets", router.query.id],
+    fetchTicketById,
+    { enabled: !!router.query.id && !!token }
+  );
 
   useEffect(() => {
     refetch();
@@ -107,7 +111,15 @@ export default function Ticket() {
         </div>
       )}
 
-      {status === "success" && (
+      {status === "success" && !data?.ticket && (
+        <div className="min-h-screen flex flex-col justify-center items-center py-12 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold">
+            {data?.message || "Ticket not found or unauthorized."}
+          </h2>
+        </div>
+      )}
+
+      {status === "success" && data?.ticket && (
         <main className="flex-1 min-h-[90vh] py-8">
           <div className="mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 flex flex-col xl:flex-row justify-center">
             <div className="xl:border-r xl:border-gray-200 xl:pr-8 xl:w-2/3">
@@ -386,7 +398,7 @@ export default function Ticket() {
                                       <div className="relative">
                                         <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gray-500">
                                           <span className="font-medium leading-none text-xs text-white uppercase">
-                                            {item.user.name[0]}
+                                            {item.user?.name?.[0] || "?"}
                                           </span>
                                         </span>
                                       </div>
@@ -394,7 +406,7 @@ export default function Ticket() {
                                         <div>
                                           <div className="text-sm">
                                             <span className="font-medium text-gray-900 dark:text-white ">
-                                              {item.user.name}
+                                              {item.user?.name || "Unknown"}
                                             </span>
                                           </div>
                                           <div className=" flex flex-row space-x-1">
@@ -573,11 +585,12 @@ export default function Ticket() {
                       Time Tracking
                     </span>
                   </div>
-                  {data.ticket.TimeTracking.length > 0 ? (
+                  {Array.isArray(data.ticket.TimeTracking) &&
+                  data.ticket.TimeTracking.length > 0 ? (
                     data.ticket.TimeTracking.map((i: any) => (
                       <div key={i.id} className="text-xs">
                         <div className="flex flex-row space-x-1.5 items-center dark:text-white">
-                          <span>{i.user.name} / </span>
+                          <span>{i.user?.name || "Agent"} / </span>
                           <span>{i.time} minutes</span>
                         </div>
                       </div>

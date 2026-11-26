@@ -95,6 +95,15 @@ export function requirePermission(
         });
       }
 
+      if (userWithRoles.roles.length === 0) {
+        const defaultRole = await prisma.role.findFirst({
+          where: { isDefault: true },
+        });
+        if (defaultRole) {
+          userWithRoles.roles.push(defaultRole);
+        }
+      }
+
       if (!hasPermission(userWithRoles, requiredPermissions, requireAll)) {
         return res.status(403).send({
           message:

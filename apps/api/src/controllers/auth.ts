@@ -161,6 +161,10 @@ export function authRoutes(fastify: FastifyInstance) {
         });
       }
 
+      const defaultRole = await prisma.role.findFirst({
+        where: { isDefault: true },
+      });
+
       const user = await prisma.user.create({
         data: {
           email,
@@ -170,6 +174,13 @@ export function authRoutes(fastify: FastifyInstance) {
           language,
           external_user: true,
           firstLogin: false,
+          ...(defaultRole
+            ? {
+                roles: {
+                  connect: { id: defaultRole.id },
+                },
+              }
+            : {}),
         },
       });
 
@@ -310,6 +321,7 @@ export function authRoutes(fastify: FastifyInstance) {
     {
       schema: {
         body: {
+          type: "object",
           properties: {
             email: { type: "string" },
             password: { type: "string" },
